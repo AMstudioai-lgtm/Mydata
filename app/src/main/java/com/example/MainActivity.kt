@@ -24,6 +24,7 @@ import com.example.di.AppContainer
 import com.example.ui.auth.AuthScreen
 import com.example.ui.shell.Shell
 import com.example.ui.theme.AppTheme
+import com.example.ui.theme.ModeTheme
 import com.example.ui.update.UpdateDialog
 import com.example.viewmodel.AuthViewModel
 import com.example.viewmodel.JournalViewModel
@@ -33,10 +34,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.BLACK),
-            navigationBarStyle = SystemBarStyle.dark(Color.BLACK)
+
+        val prefsApplication = getSharedPreferences(NOM_PREFS_APP, MODE_PRIVATE)
+        val themeInitial = ModeTheme.depuisCle(
+            prefsApplication.getString(CLE_MODE_THEME, ModeTheme.CLAIR.clePreference)
         )
+        appliquerBarresSysteme(themeInitial)
 
         val app = application as MyApp
         val container = app.container
@@ -50,6 +53,11 @@ class MainActivity : ComponentActivity() {
             val isAuthSubmitting by authViewModel.isSubmitting.collectAsStateWithLifecycle()
             val authErrorMessage by authViewModel.errorMessage.collectAsStateWithLifecycle()
             var allowOfflineMode by remember { mutableStateOf(false) }
+            var modeTheme by remember { mutableStateOf(themeInitial) }
+
+            LaunchedEffect(modeTheme) {
+                appliquerBarresSysteme(modeTheme)
+            }
 
             // Reconnexion silencieuse Google via Credential Manager dès le démarrage si déconnecté.
             LaunchedEffect(authState) {
@@ -67,7 +75,7 @@ class MainActivity : ComponentActivity() {
                 updateInfo = container.updateChecker.check(BuildConfig.VERSION_NAME)
             }
 
-            AppTheme {
+            AppTheme(modeTheme = modeTheme) {
                 val loggedInState = authState as? AuthState.LoggedIn
                 if (loggedInState == null && !allowOfflineMode) {
                     val isConfigured = authViewModel.isAuthConfigured
@@ -92,7 +100,14 @@ class MainActivity : ComponentActivity() {
                             isAuthSubmitting = isAuthSubmitting,
                             authErrorMessage = authErrorMessage,
                             container = container,
-                            syncPrefs = remember { getSharedPreferences("myapp_sync_prefs", MODE_PRIVATE) },
+                            syncPrefs = prefsApplication,
+                            modeTheme = modeTheme,
+                            onModeThemeChange = { nouveauTheme ->
+                                prefsApplication.edit()
+                                    .putString(CLE_MODE_THEME, nouveauTheme.clePreference)
+                                    .apply()
+                                modeTheme = nouveauTheme
+                            },
                             onGoogleSignIn = { authViewModel.signInWithGoogle(this@MainActivity) },
                             onSignOut = {
                                 allowOfflineMode = false
@@ -116,6 +131,26 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    private fun appliquerBarresSysteme(modeTheme: ModeTheme) {
+        if (modeTheme == ModeTheme.NOIR) {
+            val fondArdoiseFonce = Color.rgb(0x22, 0x28, 0x2B)
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.dark(fondArdoiseFonce),
+                navigationBarStyle = SystemBarStyle.dark(fondArdoiseFonce)
+            )
+        } else {
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
+                navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE)
+            )
+        }
+    }
+
+    private companion object {
+        const val NOM_PREFS_APP = "myapp_sync_prefs"
+        const val CLE_MODE_THEME = "theme_mode"
+    }
 }
 
 @Composable
@@ -126,6 +161,8 @@ private fun AuthenticatedWorkspace(
     authErrorMessage: String?,
     container: AppContainer,
     syncPrefs: android.content.SharedPreferences,
+    modeTheme: ModeTheme,
+    onModeThemeChange: (ModeTheme) -> Unit,
     onGoogleSignIn: () -> Unit,
     onSignOut: () -> Unit
 ) {
@@ -220,6 +257,8 @@ private fun AuthenticatedWorkspace(
         onAutoSyncChange = { enabled ->
             syncPrefs.edit().putBoolean("auto_sync", enabled).apply()
             isAutoSyncEnabled = enabled
-        }
+        },
+        modeTheme = modeTheme,
+        onModeThemeChange = onModeThemeChange
     )
 }

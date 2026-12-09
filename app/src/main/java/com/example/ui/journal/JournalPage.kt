@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ViewColumn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -30,7 +29,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,10 +39,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.data.db.entity.EntryRowEntity
 import com.example.data.db.entity.JournalEntity
 import com.example.data.db.entity.PropertyEntity
@@ -52,6 +52,7 @@ import com.example.data.db.toDomain
 import com.example.domain.logic.TableQueryCalculator
 import com.example.ui.theme.AppColors
 import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.SurfaceCarteThemee
 
 @Composable
 fun JournalPage(
@@ -79,31 +80,28 @@ fun JournalPage(
     onRenameJournal: (String, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
-    var showAddPropertyDialog by remember { mutableStateOf(false) }
-    var propertyToEdit by remember { mutableStateOf<PropertyEntity?>(null) }
-    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
-    var showRenameDialog by remember { mutableStateOf(false) }
+    var afficherDialogueAjoutPropriete by remember { mutableStateOf(false) }
+    var proprieteAEditer by remember { mutableStateOf<PropertyEntity?>(null) }
+    var afficherConfirmationSuppression by remember { mutableStateOf(false) }
+    var afficherDialogueRenommage by remember { mutableStateOf(false) }
 
-    // État local de repli : Shell ne câble pas encore le ViewModel, donc la page
-    // reste pilotable seule tout en notifiant le parent pour le câblage futur.
-    var localQuery by remember(query) { mutableStateOf(query) }
-    var localSortId by remember(sortPropertyId) { mutableStateOf(sortPropertyId) }
-    var localSortAsc by remember(sortAscending) { mutableStateOf(sortAscending) }
-    val effectiveQuery = localQuery
-    val visibleRows = remember(rows, properties, effectiveQuery, localSortId, localSortAsc) {
+    var requeteLocale by remember(query) { mutableStateOf(query) }
+    var idTriLocal by remember(sortPropertyId) { mutableStateOf(sortPropertyId) }
+    var triAscendantLocal by remember(sortAscending) { mutableStateOf(sortAscending) }
+    val requeteEffective = requeteLocale
+    val lignesVisibles = remember(rows, properties, requeteEffective, idTriLocal, triAscendantLocal) {
         val visibleDomain = TableQueryCalculator.visibleRows(
             rows = rows.map { it.toDomain() },
             properties = properties.map { it.toDomain() },
-            query = effectiveQuery,
-            sortPropertyId = localSortId,
-            sortAscending = localSortAsc
+            query = requeteEffective,
+            sortPropertyId = idTriLocal,
+            sortAscending = triAscendantLocal
         )
-        val byId = rows.associateBy { it.id }
-        visibleDomain.mapNotNull { byId[it.id] }
+        val parId = rows.associateBy { it.id }
+        visibleDomain.mapNotNull { parId[it.id] }
     }
 
     if (!hasAnyJournals || selectedJournal == null) {
-        // Empty state when no journals exist
         Box(
             modifier = modifier
                 .fillMaxSize()
@@ -114,17 +112,15 @@ fun JournalPage(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Surface(
+                SurfaceCarteThemee(
                     shape = RoundedCornerShape(14.dp),
-                    color = AppColors.Panel,
-                    border = BorderStroke(1.dp, AppColors.Border),
                     modifier = Modifier.size(68.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.LibraryBooks,
                             contentDescription = null,
-                            tint = AppColors.Accent,
+                            tint = AppColors.IconeGriseSection,
                             modifier = Modifier.size(32.dp)
                         )
                     }
@@ -136,7 +132,7 @@ fun JournalPage(
                     text = "Aucune base de données",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppColors.TextPrimary
+                    color = AppColors.TextePrincipalSurClair
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
@@ -144,7 +140,7 @@ fun JournalPage(
                 Text(
                     text = "Crée ta première base de données dynamique pour gérer et analyser toutes tes données.",
                     fontSize = 13.sp,
-                    color = AppColors.TextSecondary,
+                    color = AppColors.TexteSecondaireSurClair,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(0.85f)
                 )
@@ -174,17 +170,15 @@ fun JournalPage(
             }
         }
     } else {
-        // Database display with table and command bar
         Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(AppColors.Background)
+            modifier = modifier.fillMaxSize()
         ) {
-            // Database Header Banner
-            Surface(
-                color = AppColors.Panel,
-                border = BorderStroke(1.dp, AppColors.Border),
-                modifier = Modifier.fillMaxWidth()
+            // Carte d'en-tête de la base de données
+            SurfaceCarteThemee(
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -197,7 +191,7 @@ fun JournalPage(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.LibraryBooks,
                             contentDescription = null,
-                            tint = AppColors.Accent,
+                            tint = AppColors.IconeGriseSection,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
@@ -205,127 +199,153 @@ fun JournalPage(
                             text = selectedJournal.name,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppColors.TextPrimary
+                            color = AppColors.TextePrincipalSurNoir
                         )
                         IconButton(
-                            onClick = { showRenameDialog = true },
-                            modifier = Modifier.size(32.dp).testTag("rename_journal_button")
+                            onClick = { afficherDialogueRenommage = true },
+                            modifier = Modifier
+                                .size(32.dp)
+                                .testTag("rename_journal_button")
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = "Renommer la database",
-                                tint = AppColors.TextSecondary,
+                                tint = AppColors.IconeGriseSection,
                                 modifier = Modifier.size(15.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "${visibleRows.size}",
+                            text = "${lignesVisibles.size}",
                             fontSize = 12.sp,
                             fontFamily = JetBrainsMonoFamily,
-                            color = AppColors.TextMuted
+                            color = AppColors.TexteSecondaireSurNoir
                         )
                     }
 
-                    // Delete Database button
                     IconButton(
-                        onClick = { showDeleteConfirmDialog = true },
-                        modifier = Modifier.size(32.dp).testTag("delete_journal_header_button")
+                        onClick = { afficherConfirmationSuppression = true },
+                        modifier = Modifier
+                            .size(32.dp)
+                            .testTag("delete_journal_header_button")
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = "Supprimer la database",
-                            tint = AppColors.TextSecondary,
+                            tint = AppColors.IconeGriseSection,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
 
-            // Recherche plein-texte au-dessus du tableau.
+            // Recherche plein-texte sur fond blanc avec bordure noire/grise nette
             if (properties.isNotEmpty()) {
                 OutlinedTextField(
-                    value = effectiveQuery,
+                    value = requeteEffective,
                     onValueChange = {
-                        localQuery = it
+                        requeteLocale = it
                         onQueryChange(it)
                     },
-                    placeholder = { Text("Rechercher…", color = AppColors.TextMuted, fontSize = 13.sp) },
+                    placeholder = {
+                        Text(
+                            text = "Rechercher…",
+                            color = AppColors.TexteDiscretSurClair,
+                            fontSize = 13.sp
+                        )
+                    },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = null,
-                            tint = AppColors.TextMuted,
+                            tint = AppColors.IconeGriseSurClair,
                             modifier = Modifier.size(18.dp)
                         )
                     },
                     singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(
-                        color = AppColors.TextPrimary,
+                    textStyle = TextStyle(
+                        color = AppColors.TextePrincipalSurClair,
                         fontSize = 13.sp
                     ),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AppColors.Accent,
-                        unfocusedBorderColor = AppColors.Border,
-                        cursorColor = AppColors.Accent
+                        focusedBorderColor = if (AppColors.EstThemeSombre) {
+                            AppColors.BordureVerreHaut
+                        } else {
+                            AppColors.BordureSurClair
+                        },
+                        unfocusedBorderColor = if (AppColors.EstThemeSombre) {
+                            AppColors.BordureVerreBas
+                        } else {
+                            AppColors.BordureSubtileSurClair
+                        },
+                        cursorColor = AppColors.TextePrincipalSurClair,
+                        focusedContainerColor = if (AppColors.EstThemeSombre) {
+                            AppColors.SurfaceCarteNoire
+                        } else {
+                            AppColors.FondPageHalo
+                        },
+                        unfocusedContainerColor = if (AppColors.EstThemeSombre) {
+                            AppColors.SurfaceCarteNoire
+                        } else {
+                            AppColors.FondPageHalo
+                        }
                     ),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(10.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                         .testTag("table_search_field")
                 )
             }
 
-            // Body: Empty properties OR TableView
+            // Corps : état vide noir ou tableau aux lignes noires
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(12.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 if (properties.isEmpty()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .border(1.dp, AppColors.Border, RoundedCornerShape(8.dp))
-                            .background(AppColors.Panel.copy(alpha = 0.5f))
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                    SurfaceCarteThemee(
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxSize()
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.ViewColumn,
-                            contentDescription = null,
-                            tint = AppColors.Accent,
-                            modifier = Modifier.size(40.dp)
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = "Table vide",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = AppColors.TextPrimary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Ajoute ta première propriété pour configurer les colonnes de ton journal.",
-                            fontSize = 13.sp,
-                            color = AppColors.TextSecondary,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
+                            Icon(
+                                imageVector = Icons.Default.ViewColumn,
+                                contentDescription = null,
+                                tint = AppColors.IconeGriseSection,
+                                modifier = Modifier.size(40.dp)
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = "Table vide",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = AppColors.TextePrincipalSurNoir
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Ajoute ta première propriété pour configurer les colonnes de ton journal.",
+                                fontSize = 13.sp,
+                                color = AppColors.TexteSecondaireSurNoir,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+
                             Button(
-                                onClick = { showAddPropertyDialog = true },
+                                onClick = { afficherDialogueAjoutPropriete = true },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = AppColors.Accent,
-                                    contentColor = AppColors.OnAccent
+                                    containerColor = AppColors.BoutonSurCarteNoire,
+                                    contentColor = AppColors.TexteBoutonSurCarteNoire
                                 ),
-                                shape = RoundedCornerShape(6.dp),
+                                shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier.testTag("add_first_property_button")
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -337,26 +357,26 @@ fun JournalPage(
                 } else {
                     TableView(
                         properties = properties,
-                        rows = visibleRows,
+                        rows = lignesVisibles,
                         onUpdateCell = onUpdateCell,
                         onDeleteRow = onDeleteRow,
                         onDeleteProperty = onDeleteProperty,
-                        onEditProperty = { propertyToEdit = it },
+                        onEditProperty = { proprieteAEditer = it },
                         onMoveProperty = onMoveProperty,
                         onMovePropertyToFront = onMovePropertyToFront,
                         onMovePropertyToBack = onMovePropertyToBack,
                         onOpenRow = onOpenRow,
-                        sortPropertyId = localSortId,
-                        sortAscending = localSortAsc,
+                        sortPropertyId = idTriLocal,
+                        sortAscending = triAscendantLocal,
                         onToggleSort = { propId ->
-                            if (localSortId != propId) {
-                                localSortId = propId
-                                localSortAsc = true
-                            } else when (localSortAsc) {
-                                true -> localSortAsc = false
+                            if (idTriLocal != propId) {
+                                idTriLocal = propId
+                                triAscendantLocal = true
+                            } else when (triAscendantLocal) {
+                                true -> triAscendantLocal = false
                                 else -> {
-                                    localSortId = null
-                                    localSortAsc = null
+                                    idTriLocal = null
+                                    triAscendantLocal = null
                                 }
                             }
                             onToggleSort(propId)
@@ -366,34 +386,34 @@ fun JournalPage(
                 }
             }
 
-            // Bottom Command Bar
-            Surface(
-                color = AppColors.Panel,
-                border = BorderStroke(1.dp, AppColors.Border),
-                modifier = Modifier.fillMaxWidth()
+            // Barre de commande inférieure
+            SurfaceCarteThemee(
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 12.dp, bottom = 10.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // [Propriété] Outlined button
                     OutlinedButton(
-                        onClick = { showAddPropertyDialog = true },
-                        border = BorderStroke(1.dp, AppColors.Border),
+                        onClick = { afficherDialogueAjoutPropriete = true },
+                        border = BorderStroke(1.dp, AppColors.BordureSurNoir),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = AppColors.Background,
-                            contentColor = AppColors.TextPrimary
+                            containerColor = AppColors.SurfaceLigneAlterneeNoire,
+                            contentColor = AppColors.TextePrincipalSurNoir
                         ),
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.testTag("add_property_command_button")
                     ) {
                         Icon(
                             imageVector = Icons.Default.ViewColumn,
                             contentDescription = null,
-                            tint = AppColors.Accent,
+                            tint = AppColors.IconeGriseSection,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -404,17 +424,16 @@ fun JournalPage(
                         )
                     }
 
-                    // [+ Ligne] Filled accent button
                     Button(
                         onClick = onAddRow,
                         enabled = properties.isNotEmpty(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = AppColors.Accent,
-                            contentColor = AppColors.OnAccent,
-                            disabledContainerColor = AppColors.Panel,
-                            disabledContentColor = AppColors.TextMuted
+                            containerColor = AppColors.BoutonSurCarteNoire,
+                            contentColor = AppColors.TexteBoutonSurCarteNoire,
+                            disabledContainerColor = AppColors.SurfaceLigneAlterneeNoire,
+                            disabledContentColor = AppColors.TexteDiscretSurNoir
                         ),
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.testTag("add_row_command_button")
                     ) {
                         Icon(
@@ -434,126 +453,134 @@ fun JournalPage(
         }
     }
 
-    // Add Property Dialog
-    if (showAddPropertyDialog) {
+    if (afficherDialogueAjoutPropriete) {
         AddPropertyDialog(
-            onDismiss = { showAddPropertyDialog = false },
+            onDismiss = { afficherDialogueAjoutPropriete = false },
             onAddProperty = onAddProperty
         )
     }
 
-    // Edit Property Dialog
-    if (propertyToEdit != null) {
+    if (proprieteAEditer != null) {
         EditPropertyDialog(
-            property = propertyToEdit!!,
-            onDismiss = { propertyToEdit = null },
+            property = proprieteAEditer!!,
+            onDismiss = { proprieteAEditer = null },
             onUpdateProperty = onUpdateProperty
         )
     }
 
-    // Delete Journal Confirmation Dialog
-    if (showDeleteConfirmDialog && selectedJournal != null) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirmDialog = false },
-            containerColor = AppColors.Panel,
-            title = {
-                Text(
-                    text = "Supprimer ${selectedJournal.name} ?",
-                    color = AppColors.TextPrimary,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            },
-            text = {
-                Text(
-                    text = "Suppression définitive, avec toutes ses lignes et propriétés.",
-                    color = AppColors.TextSecondary,
-                    fontSize = 13.sp
-                )
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showDeleteConfirmDialog = false }
-                ) {
-                    Text("Annuler", color = AppColors.TextSecondary)
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onDeleteJournal(selectedJournal.id)
-                        showDeleteConfirmDialog = false
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AppColors.ErrorRed,
-                        contentColor = AppColors.TextPrimary
+    if (afficherConfirmationSuppression && selectedJournal != null) {
+        Dialog(onDismissRequest = { afficherConfirmationSuppression = false }) {
+            SurfaceCarteThemee(
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        text = "Supprimer ${selectedJournal.name} ?",
+                        color = AppColors.TextePrincipalSurNoir,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
-                ) {
-                    Text("Supprimer")
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Suppression définitive, avec toutes ses lignes et propriétés.",
+                        color = AppColors.TexteSecondaireSurNoir,
+                        fontSize = 13.sp
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(
+                            onClick = { afficherConfirmationSuppression = false }
+                        ) {
+                            Text("Annuler", color = AppColors.TexteSecondaireSurNoir)
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                onDeleteJournal(selectedJournal.id)
+                                afficherConfirmationSuppression = false
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AppColors.ErrorRed,
+                                contentColor = AppColors.TexteSurAlerte
+                            )
+                        ) {
+                            Text("Supprimer")
+                        }
+                    }
                 }
             }
-        )
+        }
     }
 
-    // Rename Journal Dialog : nom vide refusé (bouton désactivé).
-    if (showRenameDialog && selectedJournal != null) {
-        var renameText by remember(selectedJournal.id) { mutableStateOf(selectedJournal.name) }
-        AlertDialog(
-            onDismissRequest = { showRenameDialog = false },
-            containerColor = AppColors.Panel,
-            title = {
-                Text(
-                    text = "Renommer la database",
-                    color = AppColors.TextPrimary,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            },
-            text = {
-                OutlinedTextField(
-                    value = renameText,
-                    onValueChange = { renameText = it },
-                    singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(
-                        color = AppColors.TextPrimary,
-                        fontSize = 14.sp
-                    ),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AppColors.Accent,
-                        unfocusedBorderColor = AppColors.Border,
-                        cursorColor = AppColors.Accent
-                    ),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("rename_journal_field")
-                )
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showRenameDialog = false }
-                ) {
-                    Text("Annuler", color = AppColors.TextSecondary)
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onRenameJournal(selectedJournal.id, renameText.trim())
-                        showRenameDialog = false
-                    },
-                    enabled = renameText.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AppColors.Accent,
-                        contentColor = AppColors.OnAccent,
-                        disabledContainerColor = AppColors.Panel,
-                        disabledContentColor = AppColors.TextMuted
-                    ),
-                    modifier = Modifier.testTag("rename_journal_confirm")
-                ) {
-                    Text("Renommer")
+    if (afficherDialogueRenommage && selectedJournal != null) {
+        var texteRenommage by remember(selectedJournal.id) { mutableStateOf(selectedJournal.name) }
+        Dialog(onDismissRequest = { afficherDialogueRenommage = false }) {
+            SurfaceCarteThemee(
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        text = "Renommer la database",
+                        color = AppColors.TextePrincipalSurNoir,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    OutlinedTextField(
+                        value = texteRenommage,
+                        onValueChange = { texteRenommage = it },
+                        singleLine = true,
+                        textStyle = TextStyle(
+                            color = AppColors.TextePrincipalSurNoir,
+                            fontSize = 14.sp
+                        ),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = AppColors.TextePrincipalSurNoir,
+                            unfocusedBorderColor = AppColors.BordureSurNoir,
+                            cursorColor = AppColors.TextePrincipalSurNoir,
+                            focusedContainerColor = AppColors.SurfaceChampSurNoir,
+                            unfocusedContainerColor = AppColors.SurfaceChampSurNoir
+                        ),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("rename_journal_field")
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(
+                            onClick = { afficherDialogueRenommage = false }
+                        ) {
+                            Text("Annuler", color = AppColors.TexteSecondaireSurNoir)
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                onRenameJournal(selectedJournal.id, texteRenommage.trim())
+                                afficherDialogueRenommage = false
+                            },
+                            enabled = texteRenommage.isNotBlank(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AppColors.BoutonSurCarteNoire,
+                                contentColor = AppColors.TexteBoutonSurCarteNoire,
+                                disabledContainerColor = AppColors.SurfaceLigneAlterneeNoire,
+                                disabledContentColor = AppColors.TexteDiscretSurNoir
+                            ),
+                            modifier = Modifier.testTag("rename_journal_confirm")
+                        ) {
+                            Text("Renommer")
+                        }
+                    }
                 }
             }
-        )
+        }
     }
 }

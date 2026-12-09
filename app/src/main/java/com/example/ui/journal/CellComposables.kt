@@ -2,7 +2,6 @@ package com.example.ui.journal
 
 import android.app.DatePickerDialog
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -59,20 +57,11 @@ fun TextCell(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Buffer local maîtrisant sa propre sélection.
-    //
-    // Bug d'origine : la valeur affichée était réinjectée par `value`, or celle-ci revient de
-    // Room de façon asynchrone (écriture puis réémission). À chaque aller-retour, le
-    // BasicTextField repartait avec une sélection à TextRange(0) et la première lettre tapée
-    // se retrouvait collée à droite du curseur.
-    //
-    // Règle retenue : pendant la frappe, le champ n'est PAS contrôlé par la value ; la valeur
-    // persistée ne reprend la main que champ non focus (synchro cloud, ouverture ailleurs).
-    var buffer by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
-    var isFocused by remember { mutableStateOf(false) }
+    var tamponTexte by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    var estFocus by remember { mutableStateOf(false) }
 
-    if (!isFocused && buffer.text != value) {
-        buffer = TextFieldValue(value, TextRange(value.length))
+    if (!estFocus && tamponTexte.text != value) {
+        tamponTexte = TextFieldValue(value, TextRange(value.length))
     }
 
     Box(
@@ -82,36 +71,36 @@ fun TextCell(
         contentAlignment = Alignment.CenterStart
     ) {
         BasicTextField(
-            value = buffer,
-            onValueChange = { newValue ->
-                buffer = newValue
+            value = tamponTexte,
+            onValueChange = { nouvelleValeur ->
+                tamponTexte = nouvelleValeur
             },
             singleLine = true,
             textStyle = TextStyle(
-                color = AppColors.TextPrimary,
+                color = AppColors.TextePrincipalSurNoir,
                 fontSize = 13.sp
             ),
-            cursorBrush = SolidColor(AppColors.Accent),
+            cursorBrush = SolidColor(AppColors.TextePrincipalSurNoir),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(
                 onDone = {
-                    onValueChange(buffer.text)
+                    onValueChange(tamponTexte.text)
                 }
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .onFocusChanged { focusState ->
-                    isFocused = focusState.isFocused
-                    if (!focusState.isFocused && buffer.text != value) {
-                        onValueChange(buffer.text)
+                .onFocusChanged { etatFocus ->
+                    estFocus = etatFocus.isFocused
+                    if (!etatFocus.isFocused && tamponTexte.text != value) {
+                        onValueChange(tamponTexte.text)
                     }
                 }
                 .testTag("text_cell_input"),
             decorationBox = { innerTextField ->
-                if (buffer.text.isEmpty()) {
+                if (tamponTexte.text.isEmpty()) {
                     Text(
                         text = "—",
-                        color = AppColors.TextMuted,
+                        color = AppColors.TexteDiscretSurNoir,
                         fontSize = 13.sp
                     )
                 }
@@ -126,16 +115,13 @@ fun NumberCell(
     value: String,
     onValueChange: (Double?) -> Unit,
     modifier: Modifier = Modifier,
-    // null vaut "plain" : les colonnes sans sous-format gardent l'affichage historique.
     format: String? = null
 ) {
-    // Même règle que TextCell : buffer local + synchronisation de la valeur persistée
-    // uniquement hors focus, pour que le curseur ne revienne pas à TextRange(0).
-    var buffer by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
-    var isFocused by remember { mutableStateOf(false) }
+    var tamponNombre by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    var estFocus by remember { mutableStateOf(false) }
 
-    if (!isFocused && buffer.text != value) {
-        buffer = TextFieldValue(value, TextRange(value.length))
+    if (!estFocus && tamponNombre.text != value) {
+        tamponNombre = TextFieldValue(value, TextRange(value.length))
     }
 
     Box(
@@ -148,11 +134,10 @@ fun NumberCell(
             modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Le symbole est purement décoratif : la valeur stockée reste un nombre brut.
             if (format == FORMAT_DOLLAR) {
                 Text(
                     text = "$",
-                    color = AppColors.TextSecondary,
+                    color = AppColors.TexteSecondaireSurNoir,
                     fontFamily = JetBrainsMonoFamily,
                     fontSize = 13.sp
                 )
@@ -160,42 +145,42 @@ fun NumberCell(
             }
 
             BasicTextField(
-                value = buffer,
-                onValueChange = { newValue ->
-                    buffer = newValue
+                value = tamponNombre,
+                onValueChange = { nouvelleValeur ->
+                    tamponNombre = nouvelleValeur
                 },
                 singleLine = true,
                 textStyle = TextStyle(
-                    color = AppColors.TextPrimary,
+                    color = AppColors.TextePrincipalSurNoir,
                     fontFamily = JetBrainsMonoFamily,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 ),
-                cursorBrush = SolidColor(AppColors.Accent),
+                cursorBrush = SolidColor(AppColors.TextePrincipalSurNoir),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Done
                 ),
                 keyboardActions = KeyboardActions(
                     onDone = {
-                        onValueChange(parseNumberInput(buffer.text))
+                        onValueChange(parseNumberInput(tamponNombre.text))
                     }
                 ),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .onFocusChanged { focusState ->
-                        isFocused = focusState.isFocused
-                        if (!focusState.isFocused && buffer.text != value) {
-                            onValueChange(parseNumberInput(buffer.text))
+                    .onFocusChanged { etatFocus ->
+                        estFocus = etatFocus.isFocused
+                        if (!etatFocus.isFocused && tamponNombre.text != value) {
+                            onValueChange(parseNumberInput(tamponNombre.text))
                         }
                     }
                     .testTag("number_cell_input"),
                 decorationBox = { innerTextField ->
-                    if (buffer.text.isEmpty()) {
+                    if (tamponNombre.text.isEmpty()) {
                         Text(
                             text = "0.0",
-                            color = AppColors.TextMuted,
+                            color = AppColors.TexteDiscretSurNoir,
                             fontSize = 13.sp
                         )
                     }
@@ -207,7 +192,7 @@ fun NumberCell(
                 Spacer(modifier = Modifier.width(2.dp))
                 Text(
                     text = "%",
-                    color = AppColors.TextSecondary,
+                    color = AppColors.TexteSecondaireSurNoir,
                     fontFamily = JetBrainsMonoFamily,
                     fontSize = 13.sp
                 )
@@ -222,43 +207,43 @@ fun DateCell(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val calendar = remember { Calendar.getInstance() }
+    val contexte = LocalContext.current
+    val calendrier = remember { Calendar.getInstance() }
 
-    val showDatePicker = {
-        val dateParts = value.split("-")
-        var year = calendar.get(Calendar.YEAR)
-        var month = calendar.get(Calendar.MONTH)
-        var day = calendar.get(Calendar.DAY_OF_MONTH)
+    val afficherSelecteurDate = {
+        val morceauxDate = value.split("-")
+        var annee = calendrier.get(Calendar.YEAR)
+        var mois = calendrier.get(Calendar.MONTH)
+        var jour = calendrier.get(Calendar.DAY_OF_MONTH)
 
-        if (dateParts.size == 3) {
-            dateParts[0].toIntOrNull()?.let { year = it }
-            dateParts[1].toIntOrNull()?.let { month = it - 1 }
-            dateParts[2].toIntOrNull()?.let { day = it }
+        if (morceauxDate.size == 3) {
+            morceauxDate[0].toIntOrNull()?.let { annee = it }
+            morceauxDate[1].toIntOrNull()?.let { mois = it - 1 }
+            morceauxDate[2].toIntOrNull()?.let { jour = it }
         }
 
         DatePickerDialog(
-            context,
-            { _, selectedYear, selectedMonth, selectedDay ->
-                val formatted = String.format(
+            contexte,
+            { _, anneeChoisie, moisChoisi, jourChoisi ->
+                val dateFormatee = String.format(
                     Locale.US,
                     "%04d-%02d-%02d",
-                    selectedYear,
-                    selectedMonth + 1,
-                    selectedDay
+                    anneeChoisie,
+                    moisChoisi + 1,
+                    jourChoisi
                 )
-                onValueChange(formatted)
+                onValueChange(dateFormatee)
             },
-            year,
-            month,
-            day
+            annee,
+            mois,
+            jour
         ).show()
     }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .clickable { showDatePicker() }
+            .clickable { afficherSelecteurDate() }
             .padding(horizontal = 8.dp, vertical = 6.dp)
             .testTag("date_cell_picker"),
         contentAlignment = Alignment.CenterStart
@@ -270,12 +255,12 @@ fun DateCell(
             Icon(
                 imageVector = Icons.Default.CalendarToday,
                 contentDescription = "Choisir date",
-                tint = if (value.isNotEmpty()) AppColors.Accent else AppColors.TextMuted,
+                tint = if (value.isNotEmpty()) AppColors.IconeGriseSection else AppColors.TexteDiscretSurNoir,
                 modifier = Modifier.height(13.dp)
             )
             Text(
                 text = value.ifEmpty { "Choisir" },
-                color = if (value.isNotEmpty()) AppColors.TextPrimary else AppColors.TextMuted,
+                color = if (value.isNotEmpty()) AppColors.TextePrincipalSurNoir else AppColors.TexteDiscretSurNoir,
                 fontFamily = JetBrainsMonoFamily,
                 fontSize = 12.sp,
                 maxLines = 1,
@@ -292,16 +277,16 @@ fun SelectCell(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var menuOuvert by remember { mutableStateOf(false) }
 
-    val options = remember(optionsJson) {
+    val listeOptions = remember(optionsJson) {
         TableQueryCalculator.parseSelectOptions(optionsJson)
     }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .clickable { expanded = true }
+            .clickable { menuOuvert = true }
             .padding(horizontal = 8.dp, vertical = 6.dp)
             .testTag("select_cell_dropdown"),
         contentAlignment = Alignment.CenterStart
@@ -311,19 +296,19 @@ fun SelectCell(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val isPositive = value.equals("Gain", ignoreCase = true) || value.equals("Long", ignoreCase = true)
-            val isNegative = value.equals("Perte", ignoreCase = true) || value.equals("Short", ignoreCase = true)
+            val estPositif = value.equals("Gain", ignoreCase = true) || value.equals("Long", ignoreCase = true)
+            val estNegatif = value.equals("Perte", ignoreCase = true) || value.equals("Short", ignoreCase = true)
 
-            val valueColor = when {
-                isPositive -> AppColors.SuccessGreen
-                isNegative -> AppColors.ErrorRed
-                value.isNotEmpty() -> AppColors.TextPrimary
-                else -> AppColors.TextMuted
+            val couleurValeur = when {
+                estPositif -> AppColors.SuccessGreen
+                estNegatif -> AppColors.ErrorRed
+                value.isNotEmpty() -> AppColors.TextePrincipalSurNoir
+                else -> AppColors.TexteDiscretSurNoir
             }
 
             Text(
                 text = value.ifEmpty { "Choisir…" },
-                color = valueColor,
+                color = couleurValeur,
                 fontSize = 12.sp,
                 fontWeight = if (value.isNotEmpty()) FontWeight.Medium else FontWeight.Normal,
                 maxLines = 1,
@@ -334,28 +319,28 @@ fun SelectCell(
             Icon(
                 imageVector = Icons.Default.ArrowDropDown,
                 contentDescription = "Options",
-                tint = AppColors.TextMuted,
+                tint = AppColors.IconeGriseSection,
                 modifier = Modifier.height(14.dp)
             )
         }
 
         DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.background(AppColors.Panel)
+            expanded = menuOuvert,
+            onDismissRequest = { menuOuvert = false },
+            modifier = Modifier.background(AppColors.SurfaceCarteNoire)
         ) {
-            options.forEach { option ->
+            listeOptions.forEach { option ->
                 DropdownMenuItem(
                     text = {
                         Text(
                             text = option,
-                            color = AppColors.TextPrimary,
+                            color = AppColors.TextePrincipalSurNoir,
                             fontSize = 13.sp
                         )
                     },
                     onClick = {
                         onValueChange(option)
-                        expanded = false
+                        menuOuvert = false
                     }
                 )
             }

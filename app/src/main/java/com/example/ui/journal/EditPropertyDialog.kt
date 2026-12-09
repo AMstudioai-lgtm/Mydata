@@ -45,6 +45,7 @@ import com.example.domain.model.FORMAT_DOLLAR
 import com.example.domain.model.FORMAT_PERCENT
 import com.example.domain.model.FORMAT_PLAIN
 import com.example.ui.theme.AppColors
+import com.example.ui.theme.SurfaceCarteThemee
 
 @Composable
 fun EditPropertyDialog(
@@ -52,43 +53,38 @@ fun EditPropertyDialog(
     onDismiss: () -> Unit,
     onUpdateProperty: (propertyId: String, name: String, kind: String, options: List<String>, format: String?) -> Unit
 ) {
-    val initialOptions = remember(property.optionsJson) {
+    val optionsInitiales = remember(property.optionsJson) {
         TableQueryCalculator.parseSelectOptions(property.optionsJson).joinToString(", ")
     }
 
-    var name by remember { mutableStateOf(property.name) }
-    var selectedKind by remember { mutableStateOf(property.kind) }
-    var optionsText by remember { mutableStateOf(initialOptions) }
-    // Pré-remplissage : une colonne créée avant la migration porte un format nul, donc "plain".
-    var selectedFormat by remember { mutableStateOf(property.format ?: FORMAT_PLAIN) }
-    var dropdownExpanded by remember { mutableStateOf(false) }
-    var formatDropdownExpanded by remember { mutableStateOf(false) }
-    var errorText by remember { mutableStateOf<String?>(null) }
+    var nomPropriete by remember { mutableStateOf(property.name) }
+    var typeSelectionne by remember { mutableStateOf(property.kind) }
+    var texteOptions by remember { mutableStateOf(optionsInitiales) }
+    var formatSelectionne by remember { mutableStateOf(property.format ?: FORMAT_PLAIN) }
+    var menuTypeOuvert by remember { mutableStateOf(false) }
+    var menuFormatOuvert by remember { mutableStateOf(false) }
+    var messageErreur by remember { mutableStateOf<String?>(null) }
 
-    val kindLabels = mapOf(
+    val libellesTypes = mapOf(
         "text" to "Texte",
         "number" to "Nombre",
         "date" to "Date",
         "select" to "Sélection"
     )
 
-    val formatLabels = mapOf(
+    val libellesFormats = mapOf(
         FORMAT_PLAIN to "Nom libre",
         FORMAT_PERCENT to "Pourcentage",
         FORMAT_DOLLAR to "Dollars"
     )
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = AppColors.Panel,
-            border = BorderStroke(1.dp, AppColors.Border),
+        SurfaceCarteThemee(
+            shape = RoundedCornerShape(14.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("edit_property_dialog")
         ) {
-            // Même garde-fou que le dialogue d'ajout : un écran court ne doit pas couper
-            // les boutons d'action en bas.
             Column(
                 modifier = Modifier
                     .padding(20.dp)
@@ -98,27 +94,29 @@ fun EditPropertyDialog(
                     text = "Modifier la colonne",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppColors.TextPrimary
+                    color = AppColors.TextePrincipalSurNoir
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Name field
                 OutlinedTextField(
-                    value = name,
+                    value = nomPropriete,
                     onValueChange = {
-                        name = it
-                        errorText = null
+                        nomPropriete = it
+                        messageErreur = null
                     },
                     label = { Text("Nom de la colonne") },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AppColors.Accent,
-                        unfocusedBorderColor = AppColors.Border,
-                        focusedTextColor = AppColors.TextPrimary,
-                        unfocusedTextColor = AppColors.TextPrimary,
-                        focusedContainerColor = AppColors.Background,
-                        unfocusedContainerColor = AppColors.Background
+                        focusedBorderColor = AppColors.TextePrincipalSurNoir,
+                        unfocusedBorderColor = AppColors.BordureSurNoir,
+                        focusedTextColor = AppColors.TextePrincipalSurNoir,
+                        unfocusedTextColor = AppColors.TextePrincipalSurNoir,
+                        focusedLabelColor = AppColors.TexteSecondaireSurNoir,
+                        unfocusedLabelColor = AppColors.TexteDiscretSurNoir,
+                        cursorColor = AppColors.TextePrincipalSurNoir,
+                        focusedContainerColor = AppColors.SurfaceChampSurNoir,
+                        unfocusedContainerColor = AppColors.SurfaceChampSurNoir
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -127,11 +125,10 @@ fun EditPropertyDialog(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Kind selector dropdown
                 Text(
                     text = "Type de données",
                     fontSize = 12.sp,
-                    color = AppColors.TextSecondary
+                    color = AppColors.TexteSecondaireSurNoir
                 )
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -139,11 +136,11 @@ fun EditPropertyDialog(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { dropdownExpanded = true }
+                            .clickable { menuTypeOuvert = true }
                             .testTag("edit_property_type_selector"),
-                        shape = RoundedCornerShape(4.dp),
-                        color = AppColors.Background,
-                        border = BorderStroke(1.dp, AppColors.Border)
+                        shape = RoundedCornerShape(6.dp),
+                        color = AppColors.SurfaceChampSurNoir,
+                        border = BorderStroke(1.dp, AppColors.BordureSurNoir)
                     ) {
                         Row(
                             modifier = Modifier
@@ -153,57 +150,60 @@ fun EditPropertyDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = kindLabels[selectedKind] ?: "Texte",
-                                color = AppColors.TextPrimary,
+                                text = libellesTypes[typeSelectionne] ?: "Texte",
+                                color = AppColors.TextePrincipalSurNoir,
                                 fontSize = 14.sp
                             )
                             Icon(
                                 imageVector = Icons.Default.ArrowDropDown,
                                 contentDescription = "Choisir",
-                                tint = AppColors.TextSecondary
+                                tint = AppColors.IconeGriseSection
                             )
                         }
                     }
 
                     DropdownMenu(
-                        expanded = dropdownExpanded,
-                        onDismissRequest = { dropdownExpanded = false },
+                        expanded = menuTypeOuvert,
+                        onDismissRequest = { menuTypeOuvert = false },
                         modifier = Modifier
-                            .background(AppColors.Panel)
+                            .background(AppColors.SurfaceCarteNoire)
                             .testTag("edit_property_type_dropdown")
                     ) {
-                        kindLabels.forEach { (kindKey, label) ->
+                        libellesTypes.forEach { (cleType, libelle) ->
                             DropdownMenuItem(
-                                text = { Text(label, color = AppColors.TextPrimary) },
+                                text = { Text(libelle, color = AppColors.TextePrincipalSurNoir) },
                                 onClick = {
-                                    selectedKind = kindKey
-                                    dropdownExpanded = false
+                                    typeSelectionne = cleType
+                                    menuTypeOuvert = false
                                 }
                             )
                         }
                     }
                 }
 
-                // Sous-format des nombres, imbriqué sous le type ; masqué pour les autres types.
-                if (selectedKind == "number") {
+                if (typeSelectionne == "number") {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = "Format",
                         fontSize = 12.sp,
-                        color = AppColors.TextSecondary,
+                        color = AppColors.TexteSecondaireSurNoir,
                         modifier = Modifier.padding(start = 12.dp)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    Box(modifier = Modifier.fillMaxWidth().padding(start = 12.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 12.dp)
+                    ) {
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { formatDropdownExpanded = true }
+                                .clickable { menuFormatOuvert = true }
                                 .testTag("edit_property_format_selector"),
-                            shape = RoundedCornerShape(4.dp),
-                            color = AppColors.Background,
-                            border = BorderStroke(1.dp, AppColors.Border)
+                            shape = RoundedCornerShape(6.dp),
+                            color = AppColors.SurfaceChampSurNoir,
+                            border = BorderStroke(1.dp, AppColors.BordureSurNoir)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -213,31 +213,31 @@ fun EditPropertyDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = formatLabels[selectedFormat] ?: "Nom libre",
-                                    color = AppColors.TextPrimary,
+                                    text = libellesFormats[formatSelectionne] ?: "Nom libre",
+                                    color = AppColors.TextePrincipalSurNoir,
                                     fontSize = 14.sp
                                 )
                                 Icon(
                                     imageVector = Icons.Default.ArrowDropDown,
                                     contentDescription = "Choisir",
-                                    tint = AppColors.TextSecondary
+                                    tint = AppColors.IconeGriseSection
                                 )
                             }
                         }
 
                         DropdownMenu(
-                            expanded = formatDropdownExpanded,
-                            onDismissRequest = { formatDropdownExpanded = false },
+                            expanded = menuFormatOuvert,
+                            onDismissRequest = { menuFormatOuvert = false },
                             modifier = Modifier
-                                .background(AppColors.Panel)
+                                .background(AppColors.SurfaceCarteNoire)
                                 .testTag("edit_property_format_dropdown")
                         ) {
-                            formatLabels.forEach { (formatKey, label) ->
+                            libellesFormats.forEach { (cleFormat, libelle) ->
                                 DropdownMenuItem(
-                                    text = { Text(label, color = AppColors.TextPrimary) },
+                                    text = { Text(libelle, color = AppColors.TextePrincipalSurNoir) },
                                     onClick = {
-                                        selectedFormat = formatKey
-                                        formatDropdownExpanded = false
+                                        formatSelectionne = cleFormat
+                                        menuFormatOuvert = false
                                     }
                                 )
                             }
@@ -245,22 +245,24 @@ fun EditPropertyDialog(
                     }
                 }
 
-                // If select kind, show options input
-                if (selectedKind == "select") {
+                if (typeSelectionne == "select") {
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
-                        value = optionsText,
-                        onValueChange = { optionsText = it },
+                        value = texteOptions,
+                        onValueChange = { texteOptions = it },
                         label = { Text("Options (séparées par des virgules)") },
                         singleLine = false,
                         maxLines = 3,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AppColors.Accent,
-                            unfocusedBorderColor = AppColors.Border,
-                            focusedTextColor = AppColors.TextPrimary,
-                            unfocusedTextColor = AppColors.TextPrimary,
-                            focusedContainerColor = AppColors.Background,
-                            unfocusedContainerColor = AppColors.Background
+                            focusedBorderColor = AppColors.TextePrincipalSurNoir,
+                            unfocusedBorderColor = AppColors.BordureSurNoir,
+                            focusedTextColor = AppColors.TextePrincipalSurNoir,
+                            unfocusedTextColor = AppColors.TextePrincipalSurNoir,
+                            focusedLabelColor = AppColors.TexteSecondaireSurNoir,
+                            unfocusedLabelColor = AppColors.TexteDiscretSurNoir,
+                            cursorColor = AppColors.TextePrincipalSurNoir,
+                            focusedContainerColor = AppColors.SurfaceChampSurNoir,
+                            unfocusedContainerColor = AppColors.SurfaceChampSurNoir
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -268,10 +270,10 @@ fun EditPropertyDialog(
                     )
                 }
 
-                if (errorText != null) {
+                if (messageErreur != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = errorText ?: "",
+                        text = messageErreur ?: "",
                         color = AppColors.ErrorRed,
                         fontSize = 12.sp
                     )
@@ -279,16 +281,15 @@ fun EditPropertyDialog(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Actions
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
                     OutlinedButton(
                         onClick = onDismiss,
-                        border = BorderStroke(1.dp, AppColors.Border),
+                        border = BorderStroke(1.dp, AppColors.BordureSurNoir),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = AppColors.TextSecondary
+                            contentColor = AppColors.TexteSecondaireSurNoir
                         )
                     ) {
                         Text("Annuler")
@@ -296,27 +297,26 @@ fun EditPropertyDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
-                            if (name.isBlank()) {
-                                errorText = "Veuillez entrer un nom de colonne"
+                            if (nomPropriete.isBlank()) {
+                                messageErreur = "Veuillez entrer un nom de colonne"
                                 return@Button
                             }
-                            val parsedOptions = if (selectedKind == "select") {
-                                optionsText.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                            val optionsParsees = if (typeSelectionne == "select") {
+                                texteOptions.split(",").map { it.trim() }.filter { it.isNotEmpty() }
                             } else {
                                 emptyList()
                             }
-                            if (selectedKind == "select" && parsedOptions.isEmpty()) {
-                                errorText = "Veuillez ajouter au moins une option"
+                            if (typeSelectionne == "select" && optionsParsees.isEmpty()) {
+                                messageErreur = "Veuillez ajouter au moins une option"
                                 return@Button
                             }
-                            // Le format ne voyage que sur une colonne numérique, sinon il reste nul.
-                            val format = if (selectedKind == "number") selectedFormat else null
-                            onUpdateProperty(property.id, name, selectedKind, parsedOptions, format)
+                            val formatFinal = if (typeSelectionne == "number") formatSelectionne else null
+                            onUpdateProperty(property.id, nomPropriete, typeSelectionne, optionsParsees, formatFinal)
                             onDismiss()
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = AppColors.Accent,
-                            contentColor = AppColors.OnAccent
+                            containerColor = AppColors.BoutonSurCarteNoire,
+                            contentColor = AppColors.TexteBoutonSurCarteNoire
                         ),
                         modifier = Modifier.testTag("edit_property_confirm_button")
                     ) {

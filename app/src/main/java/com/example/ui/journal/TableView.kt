@@ -19,9 +19,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,6 +40,7 @@ import com.example.data.db.toDomain
 import com.example.domain.logic.TableQueryCalculator
 import com.example.domain.model.CalculationMode
 import com.example.ui.theme.AppColors
+import com.example.ui.theme.SurfaceCarteThemee
 
 @Composable
 fun TableView(
@@ -57,35 +59,32 @@ fun TableView(
     onToggleSort: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val horizontalScrollState = rememberScrollState()
-    val verticalScrollState = rememberScrollState()
+    val defilementHorizontal = rememberScrollState()
+    val defilementVertical = rememberScrollState()
 
-    val primaryColumnWidth = 160.dp
-    val regularColumnWidth = 140.dp
-    val actionColumnWidth = 52.dp
+    val largeurColonnePrincipale = 160.dp
+    val largeurColonneStandard = 140.dp
+    val largeurColonneActions = 52.dp
 
-    var calculationMode by remember { mutableStateOf(CalculationMode.SUM) }
+    var modeCalcul by remember { mutableStateOf(CalculationMode.SUM) }
 
-    val numberStats = remember(properties, rows) {
+    val statistiquesNombres = remember(properties, rows) {
         TableQueryCalculator.computeNumberStats(
             properties = properties.map { it.toDomain() },
             rows = rows.map { it.toDomain() }
         )
     }
 
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(1.dp, AppColors.Border, RoundedCornerShape(8.dp)),
-        color = AppColors.Background,
-        shape = RoundedCornerShape(8.dp)
+    SurfaceCarteThemee(
+        shape = RoundedCornerShape(10.dp),
+        modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             TableHeaderRow(
                 properties = properties,
-                primaryColumnWidth = primaryColumnWidth,
-                regularColumnWidth = regularColumnWidth,
-                actionColumnWidth = actionColumnWidth,
+                primaryColumnWidth = largeurColonnePrincipale,
+                regularColumnWidth = largeurColonneStandard,
+                actionColumnWidth = largeurColonneActions,
                 sortPropertyId = sortPropertyId,
                 sortAscending = sortAscending,
                 onToggleSort = onToggleSort,
@@ -94,7 +93,7 @@ fun TableView(
                 onMoveProperty = onMoveProperty,
                 onMovePropertyToFront = onMovePropertyToFront,
                 onMovePropertyToBack = onMovePropertyToBack,
-                modifier = Modifier.horizontalScroll(horizontalScrollState)
+                modifier = Modifier.horizontalScroll(defilementHorizontal)
             )
 
             Box(
@@ -111,105 +110,137 @@ fun TableView(
                     ) {
                         Text(
                             text = "Aucune ligne. Clique sur '+ Ligne' pour commencer.",
-                            color = AppColors.TextMuted,
+                            color = AppColors.TexteSecondaireSurNoir,
                             fontSize = 13.sp
                         )
                     }
                 } else {
                     Column(
                         modifier = Modifier
-                            .verticalScroll(verticalScrollState)
-                            .horizontalScroll(horizontalScrollState)
+                            .verticalScroll(defilementVertical)
+                            .horizontalScroll(defilementHorizontal)
                     ) {
-                        rows.forEachIndexed { rowIndex, row ->
-                            val rowValues = remember(row.valuesJson) {
+                        val estVerrePoli = AppColors.EstModeVerrePoli
+                        rows.forEachIndexed { indexLigne, row ->
+                            val valeursLigne = remember(row.valuesJson) {
                                 TableQueryCalculator.parseCellMap(row.valuesJson)
                             }
+                            val fondLigne = if (estVerrePoli) {
+                                if (indexLigne % 2 == 0) Color.Transparent else AppColors.SurfaceLigneAlterneeNoire
+                            } else {
+                                if (indexLigne % 2 == 0) AppColors.SurfaceCarteNoire else AppColors.SurfaceLigneAlterneeNoire
+                            }
 
-                            Row(
-                                modifier = Modifier
-                                    .height(44.dp)
-                                    .background(if (rowIndex % 2 == 0) AppColors.Background else AppColors.Panel)
-                                    .border(0.5.dp, AppColors.Border)
-                            ) {
-                                properties.forEachIndexed { colIndex, prop ->
-                                    val isFirst = colIndex == 0
-                                    val width = if (isFirst) primaryColumnWidth else regularColumnWidth
-                                    val cellValue = rowValues[prop.id].orEmpty()
-
-                                    Box(
-                                        modifier = Modifier
-                                            .width(width)
-                                            .height(44.dp)
-                                            .border(0.5.dp, AppColors.Border)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxSize(),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Box(modifier = Modifier.weight(1f)) {
-                                                when (prop.kind) {
-                                                    "text" -> TextCell(
-                                                        value = cellValue,
-                                                        onValueChange = { onUpdateCell(row.id, prop.id, it) }
-                                                    )
-                                                    "number" -> NumberCell(
-                                                        value = cellValue,
-                                                        onValueChange = { onUpdateCell(row.id, prop.id, it) },
-                                                        format = prop.format
-                                                    )
-                                                    "date" -> DateCell(
-                                                        value = cellValue,
-                                                        onValueChange = { onUpdateCell(row.id, prop.id, it) }
-                                                    )
-                                                    "select" -> SelectCell(
-                                                        value = cellValue,
-                                                        optionsJson = prop.optionsJson,
-                                                        onValueChange = { onUpdateCell(row.id, prop.id, it) }
-                                                    )
-                                                }
+                            Column {
+                                Row(
+                                    modifier = Modifier
+                                        .height(44.dp)
+                                        .background(fondLigne)
+                                        .then(
+                                            if (estVerrePoli) {
+                                                Modifier
+                                            } else {
+                                                Modifier.border(0.5.dp, AppColors.BordureSurNoir)
                                             }
+                                        )
+                                ) {
+                                    properties.forEachIndexed { indexColonne, prop ->
+                                        val estPremiere = indexColonne == 0
+                                        val largeur = if (estPremiere) largeurColonnePrincipale else largeurColonneStandard
+                                        val valeurCellule = valeursLigne[prop.id].orEmpty()
 
-                                            if (isFirst) {
-                                                IconButton(
-                                                    onClick = { onOpenRow(row) },
-                                                    modifier = Modifier
-                                                        .size(30.dp)
-                                                        .padding(end = 4.dp)
-                                                        .testTag("open_row_pencil_button_${rowIndex}")
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.Edit,
-                                                        contentDescription = "Ouvrir la page de l'élément",
-                                                        tint = AppColors.Accent,
-                                                        modifier = Modifier.size(15.dp)
-                                                    )
+                                        Box(
+                                            modifier = Modifier
+                                                .width(largeur)
+                                                .height(44.dp)
+                                                .then(
+                                                    if (estVerrePoli) {
+                                                        Modifier
+                                                    } else {
+                                                        Modifier.border(0.5.dp, AppColors.BordureSurNoir)
+                                                    }
+                                                )
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxSize(),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Box(modifier = Modifier.weight(1f)) {
+                                                    when (prop.kind) {
+                                                        "text" -> TextCell(
+                                                            value = valeurCellule,
+                                                            onValueChange = { onUpdateCell(row.id, prop.id, it) }
+                                                        )
+                                                        "number" -> NumberCell(
+                                                            value = valeurCellule,
+                                                            onValueChange = { onUpdateCell(row.id, prop.id, it) },
+                                                            format = prop.format
+                                                        )
+                                                        "date" -> DateCell(
+                                                            value = valeurCellule,
+                                                            onValueChange = { onUpdateCell(row.id, prop.id, it) }
+                                                        )
+                                                        "select" -> SelectCell(
+                                                            value = valeurCellule,
+                                                            optionsJson = prop.optionsJson,
+                                                            onValueChange = { onUpdateCell(row.id, prop.id, it) }
+                                                        )
+                                                    }
+                                                }
+
+                                                if (estPremiere) {
+                                                    IconButton(
+                                                        onClick = { onOpenRow(row) },
+                                                        modifier = Modifier
+                                                            .size(30.dp)
+                                                            .padding(end = 4.dp)
+                                                            .testTag("open_row_pencil_button_${indexLigne}")
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Edit,
+                                                            contentDescription = "Ouvrir la page de l'élément",
+                                                            tint = AppColors.IconeGriseSection,
+                                                            modifier = Modifier.size(15.dp)
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
                                     }
-                                }
 
-                                Box(
-                                    modifier = Modifier
-                                        .width(actionColumnWidth)
-                                        .height(44.dp)
-                                        .border(0.5.dp, AppColors.Border),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    IconButton(
-                                        onClick = { onDeleteRow(row.id) },
+                                    Box(
                                         modifier = Modifier
-                                            .size(32.dp)
-                                            .testTag("delete_row_button_${rowIndex}")
+                                            .width(largeurColonneActions)
+                                            .height(44.dp)
+                                            .then(
+                                                if (estVerrePoli) {
+                                                    Modifier
+                                                } else {
+                                                    Modifier.border(0.5.dp, AppColors.BordureSurNoir)
+                                                }
+                                            ),
+                                        contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Delete,
-                                            contentDescription = "Supprimer ligne",
-                                            tint = AppColors.TextMuted,
-                                            modifier = Modifier.size(16.dp)
-                                        )
+                                        IconButton(
+                                            onClick = { onDeleteRow(row.id) },
+                                            modifier = Modifier
+                                                .size(32.dp)
+                                                .testTag("delete_row_button_${indexLigne}")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Delete,
+                                                contentDescription = "Supprimer ligne",
+                                                tint = AppColors.IconeGriseSection,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
                                     }
+                                }
+                                if (estVerrePoli) {
+                                    HorizontalDivider(
+                                        thickness = 0.5.dp,
+                                        color = AppColors.BordureVerreBas
+                                    )
                                 }
                             }
                         }
@@ -221,13 +252,13 @@ fun TableView(
                 TableFooterRow(
                     properties = properties,
                     rows = rows,
-                    calculationMode = calculationMode,
-                    numberStats = numberStats,
-                    primaryColumnWidth = primaryColumnWidth,
-                    regularColumnWidth = regularColumnWidth,
-                    actionColumnWidth = actionColumnWidth,
-                    onToggleCalculation = { calculationMode = calculationMode.toggle() },
-                    modifier = Modifier.horizontalScroll(horizontalScrollState)
+                    calculationMode = modeCalcul,
+                    numberStats = statistiquesNombres,
+                    primaryColumnWidth = largeurColonnePrincipale,
+                    regularColumnWidth = largeurColonneStandard,
+                    actionColumnWidth = largeurColonneActions,
+                    onToggleCalculation = { modeCalcul = modeCalcul.toggle() },
+                    modifier = Modifier.horizontalScroll(defilementHorizontal)
                 )
             }
         }

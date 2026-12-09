@@ -30,12 +30,12 @@ fun AuthButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val (label, icon) = when (authState) {
+    val (libelle, icone) = when (authState) {
         is AuthState.LoggedIn -> {
-            val raw = authState.session.displayName?.takeIf { it.isNotBlank() }
+            val brut = authState.session.displayName?.takeIf { it.isNotBlank() }
                 ?: authState.session.email
-            val display = if (raw.length > 18) raw.take(15) + "…" else raw
-            display to Icons.Default.AccountCircle
+            val affiche = if (brut.length > 18) brut.take(15) + "…" else brut
+            affiche to Icons.Default.AccountCircle
         }
         else -> "Google" to Icons.AutoMirrored.Filled.Login
     }
@@ -43,11 +43,18 @@ fun AuthButton(
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.testTag("auth_button"),
-        shape = RoundedCornerShape(6.dp),
-        border = BorderStroke(1.dp, AppColors.Border),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (AppColors.EstThemeSombre) AppColors.BordureVerreHaut else AppColors.BordureSurNoir
+        ),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = AppColors.Panel,
-            contentColor = AppColors.TextPrimary
+            containerColor = if (AppColors.EstThemeSombre) {
+                AppColors.SurfaceLigneAlterneeNoire
+            } else {
+                AppColors.SurfaceCarteNoire
+            },
+            contentColor = AppColors.TextePrincipalSurNoir
         ),
         contentPadding = ButtonDefaults.ContentPadding
     ) {
@@ -55,14 +62,14 @@ fun AuthButton(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = AppColors.Accent,
+                imageVector = icone,
+                contentDescription = libelle,
+                tint = AppColors.IconeGriseSection,
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = label,
+                text = libelle,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,

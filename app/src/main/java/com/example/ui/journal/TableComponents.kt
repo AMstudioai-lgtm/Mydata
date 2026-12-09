@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,58 +70,68 @@ internal fun TableHeaderRow(
     onMovePropertyToBack: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .background(AppColors.Panel)
-            .height(48.dp)
-            .border(1.dp, AppColors.Border)
-    ) {
-        properties.forEachIndexed { index, prop ->
-            val isFirst = index == 0
-            val width = if (isFirst) primaryColumnWidth else regularColumnWidth
-
-            ColumnHeaderCell(
-                prop = prop,
-                index = index,
-                isLast = index == properties.lastIndex,
-                width = width,
-                sortPropertyId = sortPropertyId,
-                sortAscending = sortAscending,
-                onToggleSort = onToggleSort,
-                onEditProperty = onEditProperty,
-                onDeleteProperty = onDeleteProperty,
-                onMoveProperty = onMoveProperty,
-                onMovePropertyToFront = onMovePropertyToFront,
-                onMovePropertyToBack = onMovePropertyToBack
-            )
-        }
-
-        Box(
+    val estVerrePoli = AppColors.EstModeVerrePoli
+    Column(modifier = modifier) {
+        Row(
             modifier = Modifier
-                .width(actionColumnWidth)
+                .background(if (estVerrePoli) Color.Transparent else AppColors.SurfaceCarteNoire)
                 .height(48.dp)
-                .border(0.5.dp, AppColors.Border),
-            contentAlignment = Alignment.Center
+                .then(
+                    if (estVerrePoli) Modifier else Modifier.border(1.dp, AppColors.BordureSurNoir)
+                )
         ) {
-            Text(
-                text = "#",
-                color = AppColors.TextMuted,
-                fontFamily = JetBrainsMonoFamily,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
-            )
+            properties.forEachIndexed { index, prop ->
+                val estPremiere = index == 0
+                val largeur = if (estPremiere) primaryColumnWidth else regularColumnWidth
+
+                CelluleEnteteColonne(
+                    propriete = prop,
+                    index = index,
+                    estDerniere = index == properties.lastIndex,
+                    largeur = largeur,
+                    idColonneTri = sortPropertyId,
+                    triAscendant = sortAscending,
+                    onToggleSort = onToggleSort,
+                    onEditProperty = onEditProperty,
+                    onDeleteProperty = onDeleteProperty,
+                    onMoveProperty = onMoveProperty,
+                    onMovePropertyToFront = onMovePropertyToFront,
+                    onMovePropertyToBack = onMovePropertyToBack
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .width(actionColumnWidth)
+                    .height(48.dp)
+                    .then(
+                        if (estVerrePoli) Modifier else Modifier.border(0.5.dp, AppColors.BordureSurNoir)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "#",
+                    color = AppColors.TexteDiscretSurNoir,
+                    fontFamily = JetBrainsMonoFamily,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        if (estVerrePoli) {
+            HorizontalDivider(thickness = 1.dp, color = AppColors.BordureVerreBas)
         }
     }
 }
 
 @Composable
-private fun ColumnHeaderCell(
-    prop: PropertyEntity,
+private fun CelluleEnteteColonne(
+    propriete: PropertyEntity,
     index: Int,
-    isLast: Boolean,
-    width: Dp,
-    sortPropertyId: String?,
-    sortAscending: Boolean?,
+    estDerniere: Boolean,
+    largeur: Dp,
+    idColonneTri: String?,
+    triAscendant: Boolean?,
     onToggleSort: (String) -> Unit,
     onEditProperty: (PropertyEntity) -> Unit,
     onDeleteProperty: (String) -> Unit,
@@ -127,23 +139,26 @@ private fun ColumnHeaderCell(
     onMovePropertyToFront: (String) -> Unit,
     onMovePropertyToBack: (String) -> Unit
 ) {
-    val isFirst = index == 0
-    var menuExpanded by remember { mutableStateOf(false) }
+    val estPremiere = index == 0
+    var menuOuvert by remember { mutableStateOf(false) }
 
-    val kindDisplay = when (prop.kind) {
+    val libelleType = when (propriete.kind) {
         "text" -> "txt"
         "number" -> "num"
         "date" -> "date"
         "select" -> "sel"
-        else -> prop.kind
+        else -> propriete.kind
     }
 
+    val estVerrePoli = AppColors.EstModeVerrePoli
     Box(
         modifier = Modifier
-            .width(width)
+            .width(largeur)
             .height(48.dp)
-            .border(0.5.dp, AppColors.Border)
-            .clickable { onToggleSort(prop.id) }
+            .then(
+                if (estVerrePoli) Modifier else Modifier.border(0.5.dp, AppColors.BordureSurNoir)
+            )
+            .clickable { onToggleSort(propriete.id) }
             .padding(horizontal = 8.dp)
             .testTag("column_header_$index"),
         contentAlignment = Alignment.CenterStart
@@ -152,11 +167,11 @@ private fun ColumnHeaderCell(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
         ) {
-            if (isFirst) {
+            if (estPremiere) {
                 Icon(
                     imageVector = Icons.Default.Star,
                     contentDescription = "Colonne principale",
-                    tint = AppColors.Accent,
+                    tint = AppColors.IconeGriseSection,
                     modifier = Modifier
                         .size(13.dp)
                         .padding(end = 2.dp)
@@ -164,14 +179,14 @@ private fun ColumnHeaderCell(
             }
 
             Text(
-                text = prop.name + when {
-                    prop.id == sortPropertyId && sortAscending == true -> " ▲"
-                    prop.id == sortPropertyId && sortAscending == false -> " ▼"
+                text = propriete.name + when {
+                    propriete.id == idColonneTri && triAscendant == true -> " ▲"
+                    propriete.id == idColonneTri && triAscendant == false -> " ▼"
                     else -> ""
                 },
-                color = AppColors.TextPrimary,
+                color = AppColors.TextePrincipalSurNoir,
                 fontSize = 13.sp,
-                fontWeight = if (isFirst) FontWeight.Bold else FontWeight.SemiBold,
+                fontWeight = if (estPremiere) FontWeight.Bold else FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -180,16 +195,16 @@ private fun ColumnHeaderCell(
             Spacer(modifier = Modifier.width(4.dp))
 
             Text(
-                text = if (isFirst) "PRI" else kindDisplay.uppercase(),
+                text = if (estPremiere) "PRI" else libelleType.uppercase(),
                 fontFamily = JetBrainsMonoFamily,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Medium,
-                color = if (isFirst) AppColors.AccentLight else AppColors.TextMuted
+                color = if (estPremiere) AppColors.TexteSecondaireSurNoir else AppColors.TexteDiscretSurNoir
             )
 
             Box {
                 IconButton(
-                    onClick = { menuExpanded = true },
+                    onClick = { menuOuvert = true },
                     modifier = Modifier
                         .size(24.dp)
                         .testTag("column_menu_button_${index}")
@@ -197,15 +212,15 @@ private fun ColumnHeaderCell(
                     Icon(
                         imageVector = Icons.Default.MoreVert,
                         contentDescription = "Options de colonne",
-                        tint = AppColors.TextSecondary,
+                        tint = AppColors.IconeGriseSection,
                         modifier = Modifier.size(14.dp)
                     )
                 }
 
                 DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = { menuExpanded = false },
-                    modifier = Modifier.background(AppColors.Panel)
+                    expanded = menuOuvert,
+                    onDismissRequest = { menuOuvert = false },
+                    modifier = Modifier.background(AppColors.SurfaceCarteNoire)
                 ) {
                     DropdownMenuItem(
                         text = {
@@ -213,38 +228,38 @@ private fun ColumnHeaderCell(
                                 Icon(
                                     imageVector = Icons.Default.Edit,
                                     contentDescription = null,
-                                    tint = AppColors.Accent,
+                                    tint = AppColors.IconeGriseSection,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Modifier", color = AppColors.TextPrimary, fontSize = 12.sp)
+                                Text("Modifier", color = AppColors.TextePrincipalSurNoir, fontSize = 12.sp)
                             }
                         },
                         onClick = {
-                            onEditProperty(prop)
-                            menuExpanded = false
+                            onEditProperty(propriete)
+                            menuOuvert = false
                         }
                     )
 
-                    HorizontalDivider(color = AppColors.Border)
+                    HorizontalDivider(color = AppColors.BordureSurNoir)
 
-                    if (!isFirst) {
+                    if (!estPremiere) {
                         DropdownMenuItem(
                             text = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         imageVector = Icons.Default.FirstPage,
                                         contentDescription = null,
-                                        tint = AppColors.Accent,
+                                        tint = AppColors.IconeGriseSection,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Passer tout devant", color = AppColors.TextPrimary, fontSize = 12.sp)
+                                    Text("Passer tout devant", color = AppColors.TextePrincipalSurNoir, fontSize = 12.sp)
                                 }
                             },
                             onClick = {
-                                onMovePropertyToFront(prop.id)
-                                menuExpanded = false
+                                onMovePropertyToFront(propriete.id)
+                                menuOuvert = false
                             }
                         )
                         DropdownMenuItem(
@@ -253,37 +268,37 @@ private fun ColumnHeaderCell(
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = null,
-                                        tint = AppColors.TextSecondary,
+                                        tint = AppColors.IconeGriseSection,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Déplacer à gauche", color = AppColors.TextPrimary, fontSize = 12.sp)
+                                    Text("Déplacer à gauche", color = AppColors.TextePrincipalSurNoir, fontSize = 12.sp)
                                 }
                             },
                             onClick = {
-                                onMoveProperty(prop.id, -1)
-                                menuExpanded = false
+                                onMoveProperty(propriete.id, -1)
+                                menuOuvert = false
                             }
                         )
                     }
 
-                    if (!isLast) {
+                    if (!estDerniere) {
                         DropdownMenuItem(
                             text = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                         contentDescription = null,
-                                        tint = AppColors.TextSecondary,
+                                        tint = AppColors.IconeGriseSection,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Déplacer à droite", color = AppColors.TextPrimary, fontSize = 12.sp)
+                                    Text("Déplacer à droite", color = AppColors.TextePrincipalSurNoir, fontSize = 12.sp)
                                 }
                             },
                             onClick = {
-                                onMoveProperty(prop.id, 1)
-                                menuExpanded = false
+                                onMoveProperty(propriete.id, 1)
+                                menuOuvert = false
                             }
                         )
                         DropdownMenuItem(
@@ -292,21 +307,21 @@ private fun ColumnHeaderCell(
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.LastPage,
                                         contentDescription = null,
-                                        tint = AppColors.Accent,
+                                        tint = AppColors.IconeGriseSection,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Passer tout derrière", color = AppColors.TextPrimary, fontSize = 12.sp)
+                                    Text("Passer tout derrière", color = AppColors.TextePrincipalSurNoir, fontSize = 12.sp)
                                 }
                             },
                             onClick = {
-                                onMovePropertyToBack(prop.id)
-                                menuExpanded = false
+                                onMovePropertyToBack(propriete.id)
+                                menuOuvert = false
                             }
                         )
                     }
 
-                    HorizontalDivider(color = AppColors.Border)
+                    HorizontalDivider(color = AppColors.BordureSurNoir)
 
                     DropdownMenuItem(
                         text = {
@@ -322,8 +337,8 @@ private fun ColumnHeaderCell(
                             }
                         },
                         onClick = {
-                            onDeleteProperty(prop.id)
-                            menuExpanded = false
+                            onDeleteProperty(propriete.id)
+                            menuOuvert = false
                         }
                     )
                 }
@@ -344,29 +359,38 @@ internal fun TableFooterRow(
     onToggleCalculation: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .background(AppColors.Panel)
-            .height(44.dp)
-            .border(1.dp, AppColors.Border),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        properties.forEachIndexed { colIndex, prop ->
-            val isFirst = colIndex == 0
-            val width = if (isFirst) primaryColumnWidth else regularColumnWidth
+    val estVerrePoli = AppColors.EstModeVerrePoli
+    Column(modifier = modifier) {
+        if (estVerrePoli) {
+            HorizontalDivider(thickness = 1.dp, color = AppColors.BordureVerreBas)
+        }
+        Row(
+            modifier = Modifier
+                .background(if (estVerrePoli) Color.Transparent else AppColors.SurfaceCarteNoire)
+                .height(44.dp)
+                .then(
+                    if (estVerrePoli) Modifier else Modifier.border(1.dp, AppColors.BordureSurNoir)
+                ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            properties.forEachIndexed { colIndex, prop ->
+                val estPremiere = colIndex == 0
+                val largeur = if (estPremiere) primaryColumnWidth else regularColumnWidth
 
-            Box(
-                modifier = Modifier
-                    .width(width)
-                    .height(44.dp)
-                    .border(0.5.dp, AppColors.Border)
-                    .padding(horizontal = 8.dp)
-                    .clickable(onClick = onToggleCalculation),
-                contentAlignment = Alignment.CenterStart
-            ) {
+                Box(
+                    modifier = Modifier
+                        .width(largeur)
+                        .height(44.dp)
+                        .then(
+                            if (estVerrePoli) Modifier else Modifier.border(0.5.dp, AppColors.BordureSurNoir)
+                        )
+                        .padding(horizontal = 8.dp)
+                        .clickable(onClick = onToggleCalculation),
+                    contentAlignment = Alignment.CenterStart
+                ) {
                 if (prop.kind == "number") {
                     val stats = numberStats[prop.id] ?: ColumnNumberStats()
-                    val displayText = if (calculationMode == CalculationMode.SUM) {
+                    val texteAffiche = if (calculationMode == CalculationMode.SUM) {
                         "Σ " + formatNumberValue(stats.sum, prop.format)
                     } else {
                         "moy " + formatNumberValue(stats.avg, prop.format)
@@ -378,8 +402,8 @@ internal fun TableFooterRow(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = displayText,
-                            color = AppColors.Accent,
+                            text = texteAffiche,
+                            color = AppColors.TextePrincipalSurNoir,
                             fontFamily = JetBrainsMonoFamily,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
@@ -392,14 +416,14 @@ internal fun TableFooterRow(
                             text = if (calculationMode == CalculationMode.SUM) "SUM" else "AVG",
                             fontFamily = JetBrainsMonoFamily,
                             fontSize = 9.sp,
-                            color = AppColors.TextMuted
+                            color = AppColors.TexteSecondaireSurNoir
                         )
                     }
-                } else if (isFirst) {
+                } else if (estPremiere) {
                     Surface(
                         shape = RoundedCornerShape(4.dp),
-                        color = AppColors.Background,
-                        border = BorderStroke(1.dp, AppColors.Border),
+                        color = AppColors.SurfaceLigneAlterneeNoire,
+                        border = BorderStroke(1.dp, AppColors.BordureSurNoir),
                         modifier = Modifier
                             .clickable(onClick = onToggleCalculation)
                             .testTag("footer_calc_mode_toggle")
@@ -411,7 +435,7 @@ internal fun TableFooterRow(
                             Icon(
                                 imageVector = Icons.Default.Calculate,
                                 contentDescription = null,
-                                tint = AppColors.Accent,
+                                tint = AppColors.IconeGriseSection,
                                 modifier = Modifier.size(13.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
@@ -419,14 +443,14 @@ internal fun TableFooterRow(
                                 text = if (calculationMode == CalculationMode.SUM) "Mode: Somme" else "Mode: Moyenne",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = AppColors.TextPrimary
+                                color = AppColors.TextePrincipalSurNoir
                             )
                         }
                     }
                 } else {
                     Text(
                         text = "—",
-                        color = AppColors.TextMuted,
+                        color = AppColors.TexteDiscretSurNoir,
                         fontSize = 11.sp
                     )
                 }
@@ -437,16 +461,19 @@ internal fun TableFooterRow(
             modifier = Modifier
                 .width(actionColumnWidth)
                 .height(44.dp)
-                .border(0.5.dp, AppColors.Border),
+                .then(
+                    if (estVerrePoli) Modifier else Modifier.border(0.5.dp, AppColors.BordureSurNoir)
+                ),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "${rows.size}",
-                color = AppColors.TextSecondary,
+                color = AppColors.TexteSecondaireSurNoir,
                 fontFamily = JetBrainsMonoFamily,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium
             )
+        }
         }
     }
 }

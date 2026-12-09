@@ -7,19 +7,25 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
@@ -38,11 +44,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.data.auth.AuthState
 import com.example.data.db.entity.EntryRowEntity
 import com.example.data.db.entity.JournalEntity
@@ -55,6 +63,9 @@ import com.example.ui.journal.JournalPage
 import com.example.ui.journal.RowDetailPage
 import com.example.ui.settings.SettingsPage
 import com.example.ui.theme.AppColors
+import com.example.ui.theme.ModeTheme
+import com.example.ui.theme.SurfaceCarteThemee
+import com.example.ui.theme.fondApplication
 import com.example.ui.trash.TrashPage
 import kotlinx.coroutines.launch
 
@@ -102,7 +113,9 @@ fun Shell(
     onImportBackup: (Uri) -> Unit,
     onClearBackupFeedback: () -> Unit,
     isAutoSyncEnabled: Boolean,
-    onAutoSyncChange: (Boolean) -> Unit
+    onAutoSyncChange: (Boolean) -> Unit,
+    modeTheme: ModeTheme = ModeTheme.CLAIR,
+    onModeThemeChange: (ModeTheme) -> Unit = {}
 ) {
     var currentPageIndex by remember { mutableIntStateOf(0) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -134,6 +147,7 @@ fun Shell(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
+        scrimColor = AppColors.VoileTiroir,
         drawerContent = {
             ShellDrawerContent(
                 journals = journals,
@@ -157,72 +171,92 @@ fun Shell(
             )
         }
     ) {
-        Scaffold(
-            containerColor = AppColors.Background,
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = AppColors.Panel,
-                        titleContentColor = AppColors.TextPrimary,
-                        navigationIconContentColor = AppColors.TextPrimary
-                    ),
-                    navigationIcon = {
-                        IconButton(
-                            onClick = {
-                                coroutineScope.launch {
-                                    if (drawerState.isClosed) drawerState.open() else drawerState.close()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .fondApplication()
+        ) {
+            Scaffold(
+                containerColor = Color.Transparent,
+                topBar = {
+                    Column {
+                        TopAppBar(
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = if (AppColors.EstThemeSombre) {
+                                    AppColors.SurfaceCarteNoire
+                                } else {
+                                    AppColors.FondPageHalo
+                                },
+                                titleContentColor = AppColors.TextePrincipalSurClair,
+                                navigationIconContentColor = AppColors.IconeGriseSurClair
+                            ),
+                            navigationIcon = {
+                                IconButton(
+                                    onClick = {
+                                        coroutineScope.launch {
+                                            if (drawerState.isClosed) drawerState.open() else drawerState.close()
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("drawer_burger_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Menu,
+                                        contentDescription = "Menu",
+                                        tint = AppColors.IconeGriseSurClair,
+                                        modifier = Modifier.size(20.dp)
+                                    )
                                 }
                             },
-                            modifier = Modifier.testTag("drawer_burger_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Menu",
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    },
-                    title = {
-                        Text(
-                            text = when (currentPageIndex) {
-                                0 -> if (selectedJournal != null) "Database — ${selectedJournal.name}" else "Database"
-                                1 -> "Corbeille"
-                                else -> "Paramètres"
-                            },
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    actions = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(
-                                onClick = { onAutoSyncChange(!isAutoSyncEnabled) },
-                                modifier = Modifier.testTag("autosync_toggle")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.CloudSync,
-                                    contentDescription = if (isAutoSyncEnabled) "Synchro auto activée" else "Synchro auto désactivée",
-                                    tint = if (isAutoSyncEnabled) AppColors.Accent else AppColors.TextMuted,
-                                    modifier = Modifier.size(20.dp)
+                            title = {
+                                Text(
+                                    text = when (currentPageIndex) {
+                                        0 -> if (selectedJournal != null) "Database — ${selectedJournal.name}" else "Database"
+                                        1 -> "Corbeille"
+                                        else -> "Paramètres"
+                                    },
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = AppColors.TextePrincipalSurClair,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
+                            },
+                            actions = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(
+                                        onClick = { onAutoSyncChange(!isAutoSyncEnabled) },
+                                        modifier = Modifier.testTag("autosync_toggle")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.CloudSync,
+                                            contentDescription = if (isAutoSyncEnabled) "Synchro auto activée" else "Synchro auto désactivée",
+                                            tint = if (isAutoSyncEnabled) {
+                                                AppColors.TextePrincipalSurClair
+                                            } else {
+                                                AppColors.IconeGriseSurClair
+                                            },
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    AuthButton(
+                                        authState = authState,
+                                        onClick = { showAuthDialog = true },
+                                        modifier = Modifier.padding(end = 8.dp)
+                                    )
+                                }
                             }
-                            AuthButton(
-                                authState = authState,
-                                onClick = { showAuthDialog = true },
-                                modifier = Modifier.padding(end = 8.dp)
-                            )
+                        )
+                        if (AppColors.EstThemeSombre) {
+                            HorizontalDivider(thickness = 1.dp, color = AppColors.BordureVerreBas)
                         }
                     }
-                )
-            }
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            ) {
+                }
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
                 AnimatedContent(
                     targetState = currentPageIndex,
                     transitionSpec = {
@@ -271,11 +305,14 @@ fun Shell(
                             backupFeedback = backupFeedback,
                             onExportBackup = onExportBackup,
                             onImportBackup = onImportBackup,
-                            onClearBackupFeedback = onClearBackupFeedback
+                            onClearBackupFeedback = onClearBackupFeedback,
+                            modeTheme = modeTheme,
+                            onModeThemeChange = onModeThemeChange
                         )
                     }
                 }
             }
+        }
         }
     }
 
@@ -292,43 +329,47 @@ fun Shell(
 
     if (journalToDelete != null) {
         val journal = journalToDelete!!
-        AlertDialog(
-            onDismissRequest = { journalToDelete = null },
-            containerColor = AppColors.Panel,
-            title = {
-                Text(
-                    text = "Supprimer ${journal.name} ?",
-                    color = AppColors.TextPrimary,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            },
-            text = {
-                Text(
-                    text = "Suppression définitive, avec toutes ses lignes et propriétés.",
-                    color = AppColors.TextSecondary,
-                    fontSize = 13.sp
-                )
-            },
-            dismissButton = {
-                TextButton(onClick = { journalToDelete = null }) {
-                    Text("Annuler", color = AppColors.TextSecondary)
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onDeleteJournal(journal.id)
-                        journalToDelete = null
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AppColors.ErrorRed,
-                        contentColor = AppColors.TextPrimary
+        Dialog(onDismissRequest = { journalToDelete = null }) {
+            SurfaceCarteThemee(
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        text = "Supprimer ${journal.name} ?",
+                        color = AppColors.TextePrincipalSurNoir,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
-                ) {
-                    Text("Supprimer")
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Suppression définitive, avec toutes ses lignes et propriétés.",
+                        color = AppColors.TexteSecondaireSurNoir,
+                        fontSize = 13.sp
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = { journalToDelete = null }) {
+                            Text("Annuler", color = AppColors.TexteSecondaireSurNoir)
+                        }
+                        Button(
+                            onClick = {
+                                onDeleteJournal(journal.id)
+                                journalToDelete = null
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AppColors.ErrorRed,
+                                contentColor = AppColors.TexteSurAlerte
+                            )
+                        ) {
+                            Text("Supprimer")
+                        }
+                    }
                 }
             }
-        )
+        }
     }
 }

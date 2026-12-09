@@ -3,6 +3,7 @@ package com.example.ui.auth
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +40,8 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.auth.AuthState
 import com.example.ui.theme.AppColors
+import com.example.ui.theme.SurfaceCarteThemee
+import com.example.ui.theme.fondApplication
 
 @Composable
 fun AuthScreen(
@@ -50,13 +54,14 @@ fun AuthScreen(
     onContinueOffline: (() -> Unit)? = null
 ) {
     Scaffold(
-        containerColor = AppColors.Background,
-        modifier = modifier.testTag("auth_screen")
+        containerColor = Color.Transparent,
+        modifier = modifier
+            .fondApplication()
+            .testTag("auth_screen")
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(AppColors.Background)
                 .padding(innerPadding)
                 .padding(horizontal = 24.dp),
             contentAlignment = Alignment.Center
@@ -67,14 +72,14 @@ fun AuthScreen(
                     verticalArrangement = Arrangement.Center
                 ) {
                     CircularProgressIndicator(
-                        color = AppColors.Accent,
+                        color = AppColors.TextePrincipalSurClair,
                         strokeWidth = 2.5.dp,
                         modifier = Modifier.size(32.dp)
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = "Vérification de votre session…",
-                        color = AppColors.TextSecondary,
+                        color = AppColors.TexteSecondaireSurClair,
                         fontSize = 13.sp
                     )
                 }
@@ -91,13 +96,14 @@ fun AuthScreen(
                         modifier = Modifier
                             .size(64.dp)
                             .clip(RoundedCornerShape(14.dp))
+                            .border(1.dp, AppColors.BordureSurNoir, RoundedCornerShape(14.dp))
                     )
 
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Text(
                         text = "Mydata",
-                        color = AppColors.TextPrimary,
+                        color = AppColors.TextePrincipalSurClair,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -107,7 +113,7 @@ fun AuthScreen(
 
                     Text(
                         text = "Connectez-vous avec votre compte Google pour sécuriser et synchroniser vos tables sur Firebase Firestore.",
-                        color = AppColors.TextSecondary,
+                        color = AppColors.TexteSecondaireSurClair,
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
                         textAlign = TextAlign.Center
@@ -115,10 +121,8 @@ fun AuthScreen(
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = AppColors.Panel,
-                        border = BorderStroke(1.dp, AppColors.Border),
+                    SurfaceCarteThemee(
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -129,8 +133,10 @@ fun AuthScreen(
                                 onClick = onGoogleSignIn,
                                 enabled = !isSubmitting && isAuthConfigured,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = AppColors.Accent,
-                                    contentColor = AppColors.OnAccent
+                                    containerColor = AppColors.BoutonSurCarteNoire,
+                                    contentColor = AppColors.TexteBoutonSurCarteNoire,
+                                    disabledContainerColor = AppColors.SurfaceLigneAlterneeNoire,
+                                    disabledContentColor = AppColors.TexteDiscretSurNoir
                                 ),
                                 shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier
@@ -140,7 +146,7 @@ fun AuthScreen(
                             ) {
                                 if (isSubmitting) {
                                     CircularProgressIndicator(
-                                        color = AppColors.OnAccent,
+                                        color = AppColors.TexteBoutonSurCarteNoire,
                                         strokeWidth = 2.dp,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -180,9 +186,9 @@ fun AuthScreen(
                                     OutlinedButton(
                                         onClick = onContinueOffline,
                                         colors = ButtonDefaults.outlinedButtonColors(
-                                            contentColor = AppColors.TextPrimary
+                                            contentColor = AppColors.TextePrincipalSurNoir
                                         ),
-                                        border = BorderStroke(1.dp, AppColors.Border),
+                                        border = BorderStroke(1.dp, AppColors.BordureSurNoir),
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -218,7 +224,7 @@ fun AuthScreen(
 
                     Text(
                         text = "Vos tables existantes créées localement seront automatiquement rattachées à votre compte lors de la connexion.",
-                        color = AppColors.TextMuted,
+                        color = AppColors.TexteDiscretSurClair,
                         fontSize = 12.sp,
                         lineHeight = 17.sp,
                         textAlign = TextAlign.Center

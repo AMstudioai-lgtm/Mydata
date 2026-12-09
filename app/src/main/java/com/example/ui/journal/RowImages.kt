@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.images.RowImageFileStore
 import com.example.domain.model.RowImage
 import com.example.ui.theme.AppColors
+import com.example.ui.theme.SurfaceCarteThemee
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -72,45 +73,45 @@ fun RowImagesSection(
     onImagesChanged: (List<RowImage>) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var sourceMenuExpanded by remember { mutableStateOf(false) }
-    var pendingCaptureFile by remember { mutableStateOf<File?>(null) }
+    val contexte = LocalContext.current
+    val scopeCoroutine = rememberCoroutineScope()
+    var menuSourceOuvert by remember { mutableStateOf(false) }
+    var fichierCaptureEnAttente by remember { mutableStateOf<File?>(null) }
 
-    val galleryLauncher = rememberLauncherForActivityResult(
+    val lanceurGalerie = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(maxItems = 10)
-    ) { picked ->
-        if (picked.isNotEmpty()) {
-            scope.launch {
-                val imported = picked.mapNotNull { uri -> RowImageFileStore.importImage(context, uri) }
-                if (imported.isNotEmpty()) onImagesChanged(images + imported.map { RowImage(uri = it) })
+    ) { selection ->
+        if (selection.isNotEmpty()) {
+            scopeCoroutine.launch {
+                val importees = selection.mapNotNull { uri -> RowImageFileStore.importImage(contexte, uri) }
+                if (importees.isNotEmpty()) onImagesChanged(images + importees.map { RowImage(uri = it) })
             }
         }
     }
 
-    val cameraLauncher = rememberLauncherForActivityResult(
+    val lanceurCamera = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture()
-    ) { success ->
-        val file = pendingCaptureFile
-        pendingCaptureFile = null
-        if (success && file != null && file.exists()) {
-            onImagesChanged(images + RowImage(uri = Uri.fromFile(file).toString()))
+    ) { succes ->
+        val fichier = fichierCaptureEnAttente
+        fichierCaptureEnAttente = null
+        if (succes && fichier != null && fichier.exists()) {
+            onImagesChanged(images + RowImage(uri = Uri.fromFile(fichier).toString()))
         } else {
-            file?.delete()
+            fichier?.delete()
         }
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            AddImageZone(
-                onClick = { sourceMenuExpanded = true },
-                label = if (images.isEmpty()) "Ajouter une image" else "Ajouter une autre image"
+            ZoneAjoutImage(
+                onClick = { menuSourceOuvert = true },
+                libelle = if (images.isEmpty()) "Ajouter une image" else "Ajouter une autre image"
             )
 
             DropdownMenu(
-                expanded = sourceMenuExpanded,
-                onDismissRequest = { sourceMenuExpanded = false },
-                modifier = Modifier.background(AppColors.Panel)
+                expanded = menuSourceOuvert,
+                onDismissRequest = { menuSourceOuvert = false },
+                modifier = Modifier.background(AppColors.SurfaceCarteNoire)
             ) {
                 DropdownMenuItem(
                     text = {
@@ -118,16 +119,16 @@ fun RowImagesSection(
                             Icon(
                                 imageVector = Icons.Default.PhotoLibrary,
                                 contentDescription = null,
-                                tint = AppColors.Accent,
+                                tint = AppColors.IconeGriseSection,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Depuis l'appareil", color = AppColors.TextPrimary, fontSize = 13.sp)
+                            Text("Depuis l'appareil", color = AppColors.TextePrincipalSurNoir, fontSize = 13.sp)
                         }
                     },
                     onClick = {
-                        sourceMenuExpanded = false
-                        galleryLauncher.launch(
+                        menuSourceOuvert = false
+                        lanceurGalerie.launch(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                         )
                     }
@@ -138,18 +139,18 @@ fun RowImagesSection(
                             Icon(
                                 imageVector = Icons.Default.PhotoCamera,
                                 contentDescription = null,
-                                tint = AppColors.Accent,
+                                tint = AppColors.IconeGriseSection,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Appareil photo", color = AppColors.TextPrimary, fontSize = 13.sp)
+                            Text("Appareil photo", color = AppColors.TextePrincipalSurNoir, fontSize = 13.sp)
                         }
                     },
                     onClick = {
-                        sourceMenuExpanded = false
-                        val file = RowImageFileStore.newCaptureFile(context)
-                        pendingCaptureFile = file
-                        cameraLauncher.launch(RowImageFileStore.captureUri(context, file))
+                        menuSourceOuvert = false
+                        val fichier = RowImageFileStore.newCaptureFile(contexte)
+                        fichierCaptureEnAttente = fichier
+                        lanceurCamera.launch(RowImageFileStore.captureUri(contexte, fichier))
                     }
                 )
             }
@@ -161,12 +162,12 @@ fun RowImagesSection(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                         when {
-                            image.uri != null -> ImageThumbnail(
+                            image.uri != null -> MiniatureImage(
                                 uri = image.uri,
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            image.remote != null -> CloudPlaceholder(modifier = Modifier.fillMaxWidth())
-                            else -> UnavailablePlaceholder(modifier = Modifier.fillMaxWidth())
+                            image.remote != null -> EspaceImageCloud(modifier = Modifier.fillMaxWidth())
+                            else -> EspaceImageIndisponible(modifier = Modifier.fillMaxWidth())
                         }
 
                         Box(
@@ -174,8 +175,8 @@ fun RowImagesSection(
                                 .align(Alignment.TopEnd)
                                 .padding(8.dp)
                                 .size(26.dp)
-                                .background(AppColors.Background.copy(alpha = 0.85f), CircleShape)
-                                .border(1.dp, AppColors.Border, CircleShape)
+                                .background(AppColors.SurfaceCarteNoire.copy(alpha = 0.85f), CircleShape)
+                                .border(1.dp, AppColors.BordureSurNoir, CircleShape)
                                 .clickable {
                                     onImagesChanged(images.filterIndexed { i, _ -> i != index })
                                 }
@@ -185,20 +186,20 @@ fun RowImagesSection(
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Supprimer l'image",
-                                tint = AppColors.TextPrimary,
+                                tint = AppColors.TextePrincipalSurNoir,
                                 modifier = Modifier.size(14.dp)
                             )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(6.dp))
-                    CaptionField(
-                        caption = image.caption,
+                    ChampLegendeImage(
+                        legende = image.caption,
                         index = index,
-                        onCaptionChanged = { newCaption ->
+                        onLegendeChangee = { nouvelleLegende ->
                             onImagesChanged(
                                 images.mapIndexed { i, item ->
-                                    if (i == index) item.copy(caption = newCaption) else item
+                                    if (i == index) item.copy(caption = nouvelleLegende) else item
                                 }
                             )
                         }
@@ -210,19 +211,18 @@ fun RowImagesSection(
 }
 
 @Composable
-private fun AddImageZone(onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val background = if (pressed) AppColors.SelectedBg else AppColors.Panel
+private fun ZoneAjoutImage(onClick: () -> Unit, libelle: String, modifier: Modifier = Modifier) {
+    val sourceInteraction = remember { MutableInteractionSource() }
+    val estPresse by sourceInteraction.collectIsPressedAsState()
+    val fondZone = if (estPresse) AppColors.SurfaceLigneAlterneeNoire else AppColors.SurfaceCarteNoire
 
-    Surface(
-        color = background,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, AppColors.Border),
+    SurfaceCarteThemee(
+        shape = RoundedCornerShape(10.dp),
+        couleurBase = fondZone,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .clickable(interactionSource = sourceInteraction, indication = null, onClick = onClick)
             .testTag("row_images_add_zone")
     ) {
         Row(
@@ -235,13 +235,13 @@ private fun AddImageZone(onClick: () -> Unit, label: String, modifier: Modifier 
             Icon(
                 imageVector = Icons.Default.AddPhotoAlternate,
                 contentDescription = null,
-                tint = AppColors.Accent,
+                tint = AppColors.IconeGriseSection,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = label,
-                color = AppColors.TextSecondary,
+                text = libelle,
+                color = AppColors.TextePrincipalSurNoir,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -250,122 +250,125 @@ private fun AddImageZone(onClick: () -> Unit, label: String, modifier: Modifier 
 }
 
 @Composable
-private fun CaptionField(
-    caption: String,
+private fun ChampLegendeImage(
+    legende: String,
     index: Int,
-    onCaptionChanged: (String) -> Unit,
+    onLegendeChangee: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var buffer by remember { mutableStateOf(TextFieldValue(caption, TextRange(caption.length))) }
-    var isFocused by remember { mutableStateOf(false) }
-    if (!isFocused && buffer.text != caption) {
-        buffer = TextFieldValue(caption, TextRange(caption.length))
+    var tamponLegende by remember { mutableStateOf(TextFieldValue(legende, TextRange(legende.length))) }
+    var estFocus by remember { mutableStateOf(false) }
+    if (!estFocus && tamponLegende.text != legende) {
+        tamponLegende = TextFieldValue(legende, TextRange(legende.length))
     }
 
-    BasicTextField(
-        value = buffer,
-        onValueChange = { newValue ->
-            buffer = newValue
-            onCaptionChanged(newValue.text)
-        },
-        textStyle = TextStyle(
-            color = AppColors.TextSecondary,
-            fontSize = 13.sp
-        ),
-        cursorBrush = SolidColor(AppColors.Accent),
-        singleLine = false,
-        modifier = modifier
-            .fillMaxWidth()
-            .background(AppColors.Panel, RoundedCornerShape(6.dp))
-            .border(1.dp, AppColors.Border, RoundedCornerShape(6.dp))
-            .padding(horizontal = 10.dp, vertical = 8.dp)
-            .onFocusChanged { isFocused = it.isFocused }
-            .testTag("row_image_caption_${index}"),
-        decorationBox = { innerTextField ->
-            if (buffer.text.isEmpty()) {
-                Text(
-                    text = "Légende…",
-                    color = AppColors.TextMuted,
-                    fontSize = 13.sp
-                )
+    SurfaceCarteThemee(
+        shape = RoundedCornerShape(8.dp),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        BasicTextField(
+            value = tamponLegende,
+            onValueChange = { nouvelleValeur ->
+                tamponLegende = nouvelleValeur
+                onLegendeChangee(nouvelleValeur.text)
+            },
+            textStyle = TextStyle(
+                color = AppColors.TextePrincipalSurNoir,
+                fontSize = 13.sp
+            ),
+            cursorBrush = SolidColor(AppColors.TextePrincipalSurNoir),
+            singleLine = false,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .onFocusChanged { estFocus = it.isFocused }
+                .testTag("row_image_caption_${index}"),
+            decorationBox = { innerTextField ->
+                if (tamponLegende.text.isEmpty()) {
+                    Text(
+                        text = "Légende…",
+                        color = AppColors.TexteDiscretSurNoir,
+                        fontSize = 13.sp
+                    )
+                }
+                innerTextField()
             }
-            innerTextField()
-        }
-    )
+        )
+    }
 }
 
 @Composable
-private fun ImageThumbnail(uri: String, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+private fun MiniatureImage(uri: String, modifier: Modifier = Modifier) {
+    val contexte = LocalContext.current
     val bitmap by produceState<Bitmap?>(initialValue = null, uri) {
-        value = RowImageFileStore.loadThumbnail(context, uri)
+        value = RowImageFileStore.loadThumbnail(contexte, uri)
     }
 
-    val loaded = bitmap
-    if (loaded != null) {
+    val imageChargee = bitmap
+    if (imageChargee != null) {
         Image(
-            bitmap = loaded.asImageBitmap(),
+            bitmap = imageChargee.asImageBitmap(),
             contentDescription = "Image de la ligne",
             contentScale = ContentScale.Fit,
             modifier = modifier
         )
     } else {
-        UnavailablePlaceholder(modifier = modifier)
+        EspaceImageIndisponible(modifier = modifier)
     }
 }
 
 @Composable
-private fun CloudPlaceholder(modifier: Modifier = Modifier) {
-    Box(
+private fun EspaceImageCloud(modifier: Modifier = Modifier) {
+    SurfaceCarteThemee(
+        shape = RoundedCornerShape(8.dp),
         modifier = modifier
-            .background(AppColors.Panel, RoundedCornerShape(8.dp))
-            .border(1.dp, AppColors.Border, RoundedCornerShape(8.dp)),
-        contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.CloudOff,
-                contentDescription = null,
-                tint = AppColors.TextMuted,
-                modifier = Modifier.size(22.dp)
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Image cloud",
-                color = AppColors.TextMuted,
-                fontSize = 11.sp
-            )
+        Box(contentAlignment = Alignment.Center) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CloudOff,
+                    contentDescription = null,
+                    tint = AppColors.IconeGriseSection,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Image cloud",
+                    color = AppColors.TexteSecondaireSurNoir,
+                    fontSize = 11.sp
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun UnavailablePlaceholder(modifier: Modifier = Modifier) {
-    Box(
+private fun EspaceImageIndisponible(modifier: Modifier = Modifier) {
+    SurfaceCarteThemee(
+        shape = RoundedCornerShape(8.dp),
         modifier = modifier
-            .background(AppColors.Panel, RoundedCornerShape(8.dp))
-            .border(1.dp, AppColors.Border, RoundedCornerShape(8.dp)),
-        contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.BrokenImage,
-                contentDescription = null,
-                tint = AppColors.TextMuted,
-                modifier = Modifier.size(22.dp)
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Image indisponible",
-                color = AppColors.TextMuted,
-                fontSize = 11.sp
-            )
+        Box(contentAlignment = Alignment.Center) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.BrokenImage,
+                    contentDescription = null,
+                    tint = AppColors.IconeGriseSection,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Image indisponible",
+                    color = AppColors.TexteSecondaireSurNoir,
+                    fontSize = 11.sp
+                )
+            }
         }
     }
 }

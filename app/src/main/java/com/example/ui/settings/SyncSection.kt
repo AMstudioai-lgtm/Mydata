@@ -1,8 +1,6 @@
 package com.example.ui.settings
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,7 +20,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,11 +32,12 @@ import com.example.data.auth.AuthState
 import com.example.data.sync.SyncOutcome
 import com.example.data.sync.SyncStatus
 import com.example.ui.theme.AppColors
+import com.example.ui.theme.SurfaceCarteThemee
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val dateFormat = SimpleDateFormat("dd/MM/yyyy à HH:mm", Locale.FRANCE)
+private val formatDateSynchro = SimpleDateFormat("dd/MM/yyyy à HH:mm", Locale.FRANCE)
 
 @Composable
 fun SyncSection(
@@ -50,10 +48,8 @@ fun SyncSection(
     onDismissFeedback: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = AppColors.Panel,
-        border = BorderStroke(1.dp, AppColors.Border),
+    SurfaceCarteThemee(
+        shape = RoundedCornerShape(12.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -61,7 +57,7 @@ fun SyncSection(
                 Icon(
                     imageVector = Icons.Default.CloudSync,
                     contentDescription = null,
-                    tint = AppColors.Accent,
+                    tint = AppColors.IconeGriseSection,
                     modifier = Modifier.size(22.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -69,24 +65,24 @@ fun SyncSection(
                     text = "Synchronisation cloud",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppColors.TextPrimary
+                    color = AppColors.TextePrincipalSurNoir
                 )
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            val isLoggedIn = authState is AuthState.LoggedIn
+            val estConnecte = authState is AuthState.LoggedIn
 
-            if (!isLoggedIn) {
+            if (!estConnecte) {
                 Text(
                     text = "Connectez-vous pour activer la synchronisation entre vos appareils.",
                     fontSize = 12.sp,
-                    color = AppColors.TextSecondary
+                    color = AppColors.TexteSecondaireSurNoir
                 )
                 return@Column
             }
 
-            StatusLine(syncStatus = syncStatus)
+            LigneStatutSynchro(statutSynchro = syncStatus)
 
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -95,7 +91,7 @@ fun SyncSection(
                     "(la version la plus récente gagne en cas de conflit). Les photos restent stockées " +
                     "localement et incluses dans l'export ZIP.",
                 fontSize = 11.sp,
-                color = AppColors.TextMuted,
+                color = AppColors.TexteDiscretSurNoir,
                 lineHeight = 16.sp
             )
 
@@ -105,17 +101,19 @@ fun SyncSection(
                 onClick = onSync,
                 enabled = !syncStatus.isSyncing,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Accent,
-                    contentColor = AppColors.OnAccent
+                    containerColor = AppColors.BoutonSurCarteNoire,
+                    contentColor = AppColors.TexteBoutonSurCarteNoire,
+                    disabledContainerColor = AppColors.SurfaceLigneAlterneeNoire,
+                    disabledContentColor = AppColors.TexteDiscretSurNoir
                 ),
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(8.dp),
                 modifier = Modifier.testTag("sync_button")
             ) {
                 if (syncStatus.isSyncing) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(14.dp),
                         strokeWidth = 2.dp,
-                        color = AppColors.OnAccent
+                        color = AppColors.TexteBoutonSurCarteNoire
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(syncStatus.phase.ifBlank { "Synchronisation…" })
@@ -124,24 +122,24 @@ fun SyncSection(
                 }
             }
 
-            val feedback = lastOutcome
-            if (feedback is SyncOutcome.Success) {
-                FeedbackText(
-                    text = "Synchronisé : ${feedback.pushed} envoi(s), ${feedback.pulled} réception(s).",
-                    positive = true,
-                    onDismiss = onDismissFeedback
+            val retourSynchro = lastOutcome
+            if (retourSynchro is SyncOutcome.Success) {
+                TexteRetourSynchro(
+                    texte = "Synchronisé : ${retourSynchro.pushed} envoi(s), ${retourSynchro.pulled} réception(s).",
+                    estPositif = true,
+                    onFermer = onDismissFeedback
                 )
-            } else if (feedback is SyncOutcome.Failure) {
-                FeedbackText(
-                    text = feedback.message,
-                    positive = false,
-                    onDismiss = onDismissFeedback
+            } else if (retourSynchro is SyncOutcome.Failure) {
+                TexteRetourSynchro(
+                    texte = retourSynchro.message,
+                    estPositif = false,
+                    onFermer = onDismissFeedback
                 )
-            } else if (feedback is SyncOutcome.Skipped) {
-                FeedbackText(
-                    text = feedback.reason,
-                    positive = false,
-                    onDismiss = onDismissFeedback
+            } else if (retourSynchro is SyncOutcome.Skipped) {
+                TexteRetourSynchro(
+                    texte = retourSynchro.reason,
+                    estPositif = false,
+                    onFermer = onDismissFeedback
                 )
             }
         }
@@ -149,62 +147,62 @@ fun SyncSection(
 }
 
 @Composable
-private fun StatusLine(syncStatus: SyncStatus) {
-    val icon = when {
-        syncStatus.isSyncing -> Icons.Default.CloudSync
-        syncStatus.error != null -> Icons.Default.CloudOff
-        syncStatus.lastSyncAt > 0 -> Icons.Default.CloudDone
+private fun LigneStatutSynchro(statutSynchro: SyncStatus) {
+    val icone = when {
+        statutSynchro.isSyncing -> Icons.Default.CloudSync
+        statutSynchro.error != null -> Icons.Default.CloudOff
+        statutSynchro.lastSyncAt > 0 -> Icons.Default.CloudDone
         else -> Icons.Default.CloudOff
     }
-    val tint = when {
-        syncStatus.error != null -> AppColors.ErrorRed
-        syncStatus.lastSyncAt > 0 -> AppColors.SuccessGreen
-        else -> AppColors.TextMuted
+    val teinte = when {
+        statutSynchro.error != null -> AppColors.ErrorRed
+        statutSynchro.lastSyncAt > 0 -> AppColors.SuccessGreen
+        else -> AppColors.TexteDiscretSurNoir
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            imageVector = icon,
+            imageVector = icone,
             contentDescription = null,
-            tint = tint,
+            tint = teinte,
             modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = when {
-                syncStatus.isSyncing -> syncStatus.phase.ifBlank { "Synchronisation…" }
-                syncStatus.error != null -> "Dernière synchro en erreur"
-                syncStatus.lastSyncAt > 0 -> "Dernière synchro : ${dateFormat.format(Date(syncStatus.lastSyncAt))}"
+                statutSynchro.isSyncing -> statutSynchro.phase.ifBlank { "Synchronisation…" }
+                statutSynchro.error != null -> "Dernière synchro en erreur"
+                statutSynchro.lastSyncAt > 0 -> "Dernière synchro : ${formatDateSynchro.format(Date(statutSynchro.lastSyncAt))}"
                 else -> "Jamais synchronisé"
             },
             fontSize = 12.sp,
-            color = AppColors.TextSecondary
+            color = AppColors.TexteSecondaireSurNoir
         )
     }
 }
 
 @Composable
-private fun FeedbackText(text: String, positive: Boolean, onDismiss: () -> Unit) {
+private fun TexteRetourSynchro(texte: String, estPositif: Boolean, onFermer: () -> Unit) {
     Spacer(modifier = Modifier.height(10.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = text,
+            text = texte,
             fontSize = 11.sp,
-            color = if (positive) AppColors.SuccessGreen else AppColors.ErrorRed,
+            color = if (estPositif) AppColors.SuccessGreen else AppColors.ErrorRed,
             modifier = Modifier.weight(1f)
         )
-        SmallTextButton(onClick = onDismiss, text = "OK")
+        PetitBoutonTexte(onClick = onFermer, texte = "OK")
     }
 }
 
 @Composable
-private fun SmallTextButton(onClick: () -> Unit, text: String) {
+private fun PetitBoutonTexte(onClick: () -> Unit, texte: String) {
     OutlinedButton(
         onClick = onClick,
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.TextSecondary),
-        border = BorderStroke(1.dp, AppColors.Border),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.TexteSecondaireSurNoir),
+        border = BorderStroke(1.dp, AppColors.BordureSurNoir),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
     ) {
-        Text(text, fontSize = 11.sp)
+        Text(texte, fontSize = 11.sp)
     }
 }

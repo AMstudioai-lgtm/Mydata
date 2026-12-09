@@ -20,11 +20,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.RestoreFromTrash
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,29 +37,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.data.db.entity.EntryRowEntity
 import com.example.data.db.entity.JournalEntity
 import com.example.domain.logic.TableQueryCalculator
 import com.example.ui.theme.AppColors
+import com.example.ui.theme.SurfaceCarteThemee
 
-@Composable fun TrashPage(
-  trashedJournals: List<JournalEntity>,
-  allJournals: List<JournalEntity>,
-  trashedRows: List<EntryRowEntity>,
-  onRestoreJournal: (String) -> Unit,
-  onPurgeJournal: (String) -> Unit,
-  onRestoreRow: (String) -> Unit,
-  onPurgeRow: (String) -> Unit,
-  modifier: Modifier = Modifier
+@Composable
+fun TrashPage(
+    trashedJournals: List<JournalEntity>,
+    allJournals: List<JournalEntity>,
+    trashedRows: List<EntryRowEntity>,
+    onRestoreJournal: (String) -> Unit,
+    onPurgeJournal: (String) -> Unit,
+    onRestoreRow: (String) -> Unit,
+    onPurgeRow: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    var journalToPurge by remember { mutableStateOf<JournalEntity?>(null) }
-    var rowToPurge by remember { mutableStateOf<EntryRowEntity?>(null) }
+    var journalAPurger by remember { mutableStateOf<JournalEntity?>(null) }
+    var ligneAPurger by remember { mutableStateOf<EntryRowEntity?>(null) }
 
     if (trashedJournals.isEmpty() && trashedRows.isEmpty()) {
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(AppColors.Background)
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -69,17 +69,15 @@ import com.example.ui.theme.AppColors
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Surface(
+                SurfaceCarteThemee(
                     shape = RoundedCornerShape(16.dp),
-                    color = AppColors.Panel,
-                    border = BorderStroke(1.dp, AppColors.Border),
                     modifier = Modifier.size(72.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
                             contentDescription = null,
-                            tint = AppColors.TextMuted,
+                            tint = AppColors.IconeGriseSection,
                             modifier = Modifier.size(36.dp)
                         )
                     }
@@ -89,13 +87,13 @@ import com.example.ui.theme.AppColors
                     text = "Corbeille vide",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppColors.TextPrimary
+                    color = AppColors.TextePrincipalSurClair
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "Les tables et lignes supprimées apparaîtront ici.",
                     fontSize = 13.sp,
-                    color = AppColors.TextSecondary
+                    color = AppColors.TexteSecondaireSurClair
                 )
             }
         }
@@ -105,30 +103,26 @@ import com.example.ui.theme.AppColors
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AppColors.Background)
             .verticalScroll(rememberScrollState())
-            .padding(12.dp),
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Section : tables supprimées.
         Text(
             text = "Tables supprimées (${trashedJournals.size})",
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
-            color = AppColors.TextPrimary
+            color = AppColors.TextePrincipalSurClair
         )
         if (trashedJournals.isEmpty()) {
             Text(
                 text = "Aucune table supprimée.",
                 fontSize = 13.sp,
-                color = AppColors.TextMuted
+                color = AppColors.TexteDiscretSurClair
             )
         } else {
             trashedJournals.forEachIndexed { index, journal ->
-                Surface(
-                    color = AppColors.Panel,
-                    border = BorderStroke(1.dp, AppColors.Border),
-                    shape = RoundedCornerShape(8.dp),
+                SurfaceCarteThemee(
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("trashed_journal_$index")
@@ -136,14 +130,14 @@ import com.example.ui.theme.AppColors
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = journal.name,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = AppColors.TextPrimary,
+                            color = AppColors.TextePrincipalSurNoir,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
@@ -152,10 +146,10 @@ import com.example.ui.theme.AppColors
                         Button(
                             onClick = { onRestoreJournal(journal.id) },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = AppColors.Accent,
-                                contentColor = AppColors.OnAccent
+                                containerColor = AppColors.BoutonSurCarteNoire,
+                                contentColor = AppColors.TexteBoutonSurCarteNoire
                             ),
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.testTag("restore_journal_button_$index")
                         ) {
                             Icon(
@@ -168,12 +162,12 @@ import com.example.ui.theme.AppColors
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Button(
-                            onClick = { journalToPurge = journal },
+                            onClick = { journalAPurger = journal },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = AppColors.ErrorRed,
-                                contentColor = AppColors.TextPrimary
+                                contentColor = AppColors.TexteSurAlerte
                             ),
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.testTag("purge_journal_button_$index")
                         ) {
                             Icon(
@@ -189,36 +183,33 @@ import com.example.ui.theme.AppColors
             }
         }
 
-        // Section : lignes supprimées.
         Text(
             text = "Lignes supprimées (${trashedRows.size})",
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
-            color = AppColors.TextPrimary
+            color = AppColors.TextePrincipalSurClair
         )
         if (trashedRows.isEmpty()) {
             Text(
                 text = "Aucune ligne supprimée.",
                 fontSize = 13.sp,
-                color = AppColors.TextMuted
+                color = AppColors.TexteDiscretSurClair
             )
         } else {
             trashedRows.forEachIndexed { index, row ->
-                val tableName = allJournals.find { it.id == row.journalId }?.name ?: "Table inconnue"
-                Surface(
-                    color = AppColors.Panel,
-                    border = BorderStroke(1.dp, AppColors.Border),
-                    shape = RoundedCornerShape(8.dp),
+                val nomTable = allJournals.find { it.id == row.journalId }?.name ?: "Table inconnue"
+                SurfaceCarteThemee(
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("trashed_row_$index")
                 ) {
-                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
                         Text(
-                            text = tableName,
+                            text = nomTable,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppColors.AccentLight,
+                            color = AppColors.TextePrincipalSurNoir,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -226,19 +217,19 @@ import com.example.ui.theme.AppColors
                         Text(
                             text = TableQueryCalculator.rowPreview(row.valuesJson),
                             fontSize = 13.sp,
-                            color = AppColors.TextSecondary,
+                            color = AppColors.TexteSecondaireSurNoir,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         Row {
                             Button(
                                 onClick = { onRestoreRow(row.id) },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = AppColors.Accent,
-                                    contentColor = AppColors.OnAccent
+                                    containerColor = AppColors.BoutonSurCarteNoire,
+                                    contentColor = AppColors.TexteBoutonSurCarteNoire
                                 ),
-                                shape = RoundedCornerShape(6.dp),
+                                shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier.testTag("restore_row_button_$index")
                             ) {
                                 Icon(
@@ -251,12 +242,12 @@ import com.example.ui.theme.AppColors
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Button(
-                                onClick = { rowToPurge = row },
+                                onClick = { ligneAPurger = row },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = AppColors.ErrorRed,
-                                    contentColor = AppColors.TextPrimary
+                                    contentColor = AppColors.TexteSurAlerte
                                 ),
-                                shape = RoundedCornerShape(6.dp),
+                                shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier.testTag("purge_row_button_$index")
                             ) {
                                 Icon(
@@ -274,85 +265,95 @@ import com.example.ui.theme.AppColors
         }
     }
 
-    if (journalToPurge != null) {
-        AlertDialog(
-            onDismissRequest = { journalToPurge = null },
-            containerColor = AppColors.Panel,
-            title = {
-                Text(
-                    text = "Supprimer définitivement « ${journalToPurge!!.name} » ?",
-                    color = AppColors.TextPrimary,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            },
-            text = {
-                Text(
-                    text = "Cette action est irréversible, avec toutes ses lignes et propriétés.",
-                    color = AppColors.TextSecondary,
-                    fontSize = 13.sp
-                )
-            },
-            dismissButton = {
-                TextButton(onClick = { journalToPurge = null }) {
-                    Text("Annuler", color = AppColors.TextSecondary)
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onPurgeJournal(journalToPurge!!.id)
-                        journalToPurge = null
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AppColors.ErrorRed,
-                        contentColor = AppColors.TextPrimary
+    if (journalAPurger != null) {
+        Dialog(onDismissRequest = { journalAPurger = null }) {
+            SurfaceCarteThemee(
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        text = "Supprimer définitivement « ${journalAPurger!!.name} » ?",
+                        color = AppColors.TextePrincipalSurNoir,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
-                ) {
-                    Text("Supprimer définitivement")
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Cette action est irréversible, avec toutes ses lignes et propriétés.",
+                        color = AppColors.TexteSecondaireSurNoir,
+                        fontSize = 13.sp
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = { journalAPurger = null }) {
+                            Text("Annuler", color = AppColors.TexteSecondaireSurNoir)
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                onPurgeJournal(journalAPurger!!.id)
+                                journalAPurger = null
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AppColors.ErrorRed,
+                                contentColor = AppColors.TexteSurAlerte
+                            )
+                        ) {
+                            Text("Supprimer définitivement")
+                        }
+                    }
                 }
             }
-        )
+        }
     }
 
-    if (rowToPurge != null) {
-        AlertDialog(
-            onDismissRequest = { rowToPurge = null },
-            containerColor = AppColors.Panel,
-            title = {
-                Text(
-                    text = "Supprimer définitivement cette ligne ?",
-                    color = AppColors.TextPrimary,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            },
-            text = {
-                Text(
-                    text = "Cette action est irréversible.",
-                    color = AppColors.TextSecondary,
-                    fontSize = 13.sp
-                )
-            },
-            dismissButton = {
-                TextButton(onClick = { rowToPurge = null }) {
-                    Text("Annuler", color = AppColors.TextSecondary)
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onPurgeRow(rowToPurge!!.id)
-                        rowToPurge = null
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AppColors.ErrorRed,
-                        contentColor = AppColors.TextPrimary
+    if (ligneAPurger != null) {
+        Dialog(onDismissRequest = { ligneAPurger = null }) {
+            SurfaceCarteThemee(
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        text = "Supprimer définitivement cette ligne ?",
+                        color = AppColors.TextePrincipalSurNoir,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
-                ) {
-                    Text("Supprimer définitivement")
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Cette action est irréversible.",
+                        color = AppColors.TexteSecondaireSurNoir,
+                        fontSize = 13.sp
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = { ligneAPurger = null }) {
+                            Text("Annuler", color = AppColors.TexteSecondaireSurNoir)
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                onPurgeRow(ligneAPurger!!.id)
+                                ligneAPurger = null
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AppColors.ErrorRed,
+                                contentColor = AppColors.TexteSurAlerte
+                            )
+                        ) {
+                            Text("Supprimer définitivement")
+                        }
+                    }
                 }
             }
-        )
+        }
     }
 }

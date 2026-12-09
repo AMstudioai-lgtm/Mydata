@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextRange
@@ -65,6 +65,8 @@ import com.example.domain.model.LEGACY_NOTES_KEY
 import com.example.domain.model.NOTES_KEY
 import com.example.ui.theme.AppColors
 import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.SurfaceCarteThemee
+import com.example.ui.theme.fondApplication
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -81,141 +83,151 @@ fun RowDetailPage(
 ) {
     BackHandler { onClose() }
 
-    val scrollState = rememberScrollState()
+    val etatDefilement = rememberScrollState()
 
-    val rowValues = remember(row.valuesJson) {
+    val valeursLigne = remember(row.valuesJson) {
         TableQueryCalculator.parseCellMap(row.valuesJson)
     }
 
-    val primaryProperty = properties.firstOrNull()
-    val primaryValue = if (primaryProperty != null) {
-        rowValues[primaryProperty.id].orEmpty()
+    val proprietePrincipale = properties.firstOrNull()
+    val valeurPrincipale = if (proprietePrincipale != null) {
+        valeursLigne[proprietePrincipale.id].orEmpty()
     } else ""
 
-    val rowImages = remember(row.valuesJson) { rowImagesFromJson(row.valuesJson) }
-    val notesValue = remember(row.valuesJson) { TableQueryCalculator.readNotes(row.valuesJson) }
+    val imagesLigne = remember(row.valuesJson) { rowImagesFromJson(row.valuesJson) }
+    val valeurNotes = remember(row.valuesJson) { TableQueryCalculator.readNotes(row.valuesJson) }
 
-    // Titre : buffer local comme dans les cellules du tableau. Le champ est réécrit en base
-    // à chaque frappe (le tableau doit suivre en direct), donc la value reviendrait à
-    // TextRange(0) et la première lettre se collerait à droite du curseur sans ce buffer.
-    var titleBuffer by remember {
-        mutableStateOf(TextFieldValue(primaryValue, TextRange(primaryValue.length)))
+    var tamponTitre by remember {
+        mutableStateOf(TextFieldValue(valeurPrincipale, TextRange(valeurPrincipale.length)))
     }
-    var isTitleFocused by remember { mutableStateOf(false) }
-    if (!isTitleFocused && titleBuffer.text != primaryValue) {
-        titleBuffer = TextFieldValue(primaryValue, TextRange(primaryValue.length))
+    var titreEnFocus by remember { mutableStateOf(false) }
+    if (!titreEnFocus && tamponTitre.text != valeurPrincipale) {
+        tamponTitre = TextFieldValue(valeurPrincipale, TextRange(valeurPrincipale.length))
     }
 
-    // Migration de l'ancien bloc de notes : dès que la zone libre est modifiée, la note
-    // héritée est recopiée sous la clé réservée et l'ancienne clé est retirée.
-    var legacyNotesCleared by remember(row.valuesJson) {
-        mutableStateOf(!rowValues.containsKey(LEGACY_NOTES_KEY))
+    var anciennesNotesEffacees by remember(row.valuesJson) {
+        mutableStateOf(!valeursLigne.containsKey(LEGACY_NOTES_KEY))
     }
 
-    var notesBuffer by remember {
-        mutableStateOf(TextFieldValue(notesValue, TextRange(notesValue.length)))
+    var tamponNotes by remember {
+        mutableStateOf(TextFieldValue(valeurNotes, TextRange(valeurNotes.length)))
     }
-    var isNotesFocused by remember { mutableStateOf(false) }
-    if (!isNotesFocused && notesBuffer.text != notesValue) {
-        notesBuffer = TextFieldValue(notesValue, TextRange(notesValue.length))
+    var notesEnFocus by remember { mutableStateOf(false) }
+    if (!notesEnFocus && tamponNotes.text != valeurNotes) {
+        tamponNotes = TextFieldValue(valeurNotes, TextRange(valeurNotes.length))
     }
 
-    val formattedCreatedDate = remember(row.createdAt) {
+    val dateCreationFormatee = remember(row.createdAt) {
         SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(row.createdAt))
     }
 
-    Scaffold(
-        containerColor = AppColors.Background,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AppColors.Panel,
-                    titleContentColor = AppColors.TextPrimary,
-                    navigationIconContentColor = AppColors.TextPrimary
-                ),
-                navigationIcon = {
-                    IconButton(
-                        onClick = onClose,
-                        modifier = Modifier.testTag("row_detail_back_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Retour au tableau"
-                        )
-                    }
-                },
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Description,
-                            contentDescription = null,
-                            tint = AppColors.Accent,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (primaryValue.isNotBlank()) primaryValue else "Élément sans titre",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = {
-                            onDeleteRow(row.id)
-                            onClose()
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .fondApplication()
+    ) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                Column {
+                    TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = if (AppColors.EstThemeSombre) {
+                                AppColors.SurfaceCarteNoire
+                            } else {
+                                AppColors.FondPageHalo
+                            },
+                            titleContentColor = AppColors.TextePrincipalSurClair,
+                            navigationIconContentColor = AppColors.IconeGriseSurClair
+                        ),
+                        navigationIcon = {
+                            IconButton(
+                                onClick = onClose,
+                                modifier = Modifier.testTag("row_detail_back_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Retour au tableau",
+                                    tint = AppColors.IconeGriseSurClair
+                                )
+                            }
                         },
-                        modifier = Modifier.testTag("row_detail_delete_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "Supprimer la ligne",
-                            tint = AppColors.ErrorRed
-                        )
+                        title = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Description,
+                                    contentDescription = null,
+                                    tint = AppColors.IconeGriseSurClair,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = if (valeurPrincipale.isNotBlank()) valeurPrincipale else "Élément sans titre",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = AppColors.TextePrincipalSurClair,
+                                    maxLines = 1
+                                )
+                            }
+                        },
+                        actions = {
+                            IconButton(
+                                onClick = {
+                                    onDeleteRow(row.id)
+                                    onClose()
+                                },
+                                modifier = Modifier.testTag("row_detail_delete_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Supprimer la ligne",
+                                    tint = AppColors.ErrorRedSurClair
+                                )
+                            }
+                        }
+                    )
+                    if (AppColors.EstThemeSombre) {
+                        HorizontalDivider(thickness = 1.dp, color = AppColors.BordureVerreBas)
                     }
                 }
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(scrollState)
-                .padding(20.dp)
-        ) {
-            // Big Page Title (linked to primary property)
-            if (primaryProperty != null) {
+            }
+        ) { innerPadding ->
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .verticalScroll(etatDefilement)
+                    .padding(20.dp)
+            ) {
+            if (proprietePrincipale != null) {
                 Text(
-                    text = "${primaryProperty.name} (Colonne principale)",
+                    text = "${proprietePrincipale.name} (Colonne principale)",
                     fontSize = 11.sp,
-                    color = AppColors.AccentLight,
+                    color = AppColors.TexteSecondaireSurClair,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 BasicTextField(
-                    value = titleBuffer,
-                    onValueChange = { newValue ->
-                        titleBuffer = newValue
-                        onUpdateCell(row.id, primaryProperty.id, newValue.text)
+                    value = tamponTitre,
+                    onValueChange = { nouvelleValeur ->
+                        tamponTitre = nouvelleValeur
+                        onUpdateCell(row.id, proprietePrincipale.id, nouvelleValeur.text)
                     },
                     textStyle = TextStyle(
-                        color = AppColors.TextPrimary,
+                        color = AppColors.TextePrincipalSurClair,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     ),
-                    cursorBrush = SolidColor(AppColors.Accent),
+                    cursorBrush = SolidColor(AppColors.TextePrincipalSurClair),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .onFocusChanged { isTitleFocused = it.isFocused }
+                        .onFocusChanged { titreEnFocus = it.isFocused }
                         .testTag("row_detail_title_input"),
                     decorationBox = { innerTextField ->
-                        if (titleBuffer.text.isEmpty()) {
+                        if (tamponTitre.text.isEmpty()) {
                             Text(
                                 text = "Titre de l'élément…",
-                                color = AppColors.TextMuted,
+                                color = AppColors.TexteDiscretSurClair,
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -227,37 +239,35 @@ fun RowDetailPage(
 
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Créé le $formattedCreatedDate",
+                text = "Créé le $dateCreationFormatee",
                 fontSize = 11.sp,
                 fontFamily = JetBrainsMonoFamily,
-                color = AppColors.TextMuted
+                color = AppColors.TexteDiscretSurClair
             )
 
             Spacer(modifier = Modifier.height(20.dp))
-            HorizontalDivider(color = AppColors.Border)
+            HorizontalDivider(color = AppColors.BordureSubtileSurClair)
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Properties List (Key-Value attributes)
             Text(
                 text = "PROPRIÉTÉS DE L'ÉLÉMENT",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                color = AppColors.TextSecondary,
+                color = AppColors.TexteSecondaireSurClair,
                 letterSpacing = 1.sp
             )
             Spacer(modifier = Modifier.height(12.dp))
 
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = AppColors.Panel,
-                border = BorderStroke(1.dp, AppColors.Border),
+            // Carte contenant les propriétés éditables
+            SurfaceCarteThemee(
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     properties.forEachIndexed { index, prop ->
-                        val currentValue = rowValues[prop.id].orEmpty()
+                        val valeurActuelle = valeursLigne[prop.id].orEmpty()
 
-                        val icon = when (prop.kind) {
+                        val icone = when (prop.kind) {
                             "text" -> Icons.Default.TextFields
                             "number" -> Icons.Default.Numbers
                             "date" -> Icons.Default.CalendarToday
@@ -268,60 +278,58 @@ fun RowDetailPage(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // Left label with icon
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.width(130.dp)
                             ) {
                                 Icon(
-                                    imageVector = icon,
+                                    imageVector = icone,
                                     contentDescription = null,
-                                    tint = AppColors.TextSecondary,
+                                    tint = AppColors.IconeGriseSection,
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = prop.name,
                                     fontSize = 13.sp,
-                                    color = AppColors.TextSecondary,
+                                    color = AppColors.TexteSecondaireSurNoir,
                                     maxLines = 1
                                 )
                             }
 
-                            // Right editable value
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .background(AppColors.Background, RoundedCornerShape(4.dp))
-                                    .border(1.dp, AppColors.Border, RoundedCornerShape(4.dp))
+                                    .background(AppColors.SurfaceLigneAlterneeNoire, RoundedCornerShape(6.dp))
+                                    .border(1.dp, AppColors.BordureSurNoir, RoundedCornerShape(6.dp))
                                     .height(38.dp)
                             ) {
                                 when (prop.kind) {
                                     "text" -> {
                                         TextCell(
-                                            value = currentValue,
+                                            value = valeurActuelle,
                                             onValueChange = { onUpdateCell(row.id, prop.id, it) }
                                         )
                                     }
                                     "number" -> {
                                         NumberCell(
-                                            value = currentValue,
+                                            value = valeurActuelle,
                                             onValueChange = { onUpdateCell(row.id, prop.id, it) },
                                             format = prop.format
                                         )
                                     }
                                     "date" -> {
                                         DateCell(
-                                            value = currentValue,
+                                            value = valeurActuelle,
                                             onValueChange = { onUpdateCell(row.id, prop.id, it) }
                                         )
                                     }
                                     "select" -> {
                                         SelectCell(
-                                            value = currentValue,
+                                            value = valeurActuelle,
                                             optionsJson = prop.optionsJson,
                                             onValueChange = { onUpdateCell(row.id, prop.id, it) }
                                         )
@@ -332,25 +340,24 @@ fun RowDetailPage(
 
                         if (index < properties.lastIndex) {
                             HorizontalDivider(
-                                color = AppColors.Border,
+                                color = AppColors.BordureSurNoir,
                                 thickness = 0.5.dp,
-                                modifier = Modifier.padding(horizontal = 8.dp)
+                                modifier = Modifier.padding(horizontal = 10.dp)
                             )
                         }
                     }
                 }
             }
 
-            // Images : juste après les propriétés, même logique d'enchaînement que Notion.
             Spacer(modifier = Modifier.height(24.dp))
-            HorizontalDivider(color = AppColors.Border)
+            HorizontalDivider(color = AppColors.BordureSubtileSurClair)
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.AddPhotoAlternate,
                     contentDescription = null,
-                    tint = AppColors.Accent,
+                    tint = AppColors.IconeGriseSurClair,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -358,41 +365,39 @@ fun RowDetailPage(
                     text = "Images",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppColors.TextPrimary
+                    color = AppColors.TextePrincipalSurClair
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (rowImages.isEmpty()) {
+                    text = if (imagesLigne.isEmpty()) {
                         "aucune image"
                     } else {
-                        "${rowImages.size}" + (if (rowImages.size > 1) " images" else " image")
+                        "${imagesLigne.size}" + (if (imagesLigne.size > 1) " images" else " image")
                     },
                     fontSize = 11.sp,
                     fontFamily = JetBrainsMonoFamily,
-                    color = AppColors.TextMuted
+                    color = AppColors.TexteDiscretSurClair
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
 
             RowImagesSection(
-                images = rowImages,
-                onImagesChanged = { updated ->
-                    onUpdateCell(row.id, IMAGES_KEY, rowImagesToJson(updated))
+                images = imagesLigne,
+                onImagesChanged = { majImages ->
+                    onUpdateCell(row.id, IMAGES_KEY, rowImagesToJson(majImages))
                 },
                 modifier = Modifier.testTag("row_detail_images_section")
             )
 
-            // Zone de texte libre : remplace l'ancien bloc de notes dédié. C'est l'endroit
-            // vide situé juste après les propriétés, dans le prolongement des images.
             Spacer(modifier = Modifier.height(24.dp))
-            HorizontalDivider(color = AppColors.Border)
-            Spacer(modifier = Modifier.height(6.dp))
+            HorizontalDivider(color = AppColors.BordureSubtileSurClair)
+            Spacer(modifier = Modifier.height(8.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Notes,
                     contentDescription = null,
-                    tint = AppColors.AccentLight,
+                    tint = AppColors.IconeGriseSurClair,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -400,38 +405,38 @@ fun RowDetailPage(
                     text = "Espace libre",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = AppColors.TextSecondary
+                    color = AppColors.TexteSecondaireSurClair
                 )
             }
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             BasicTextField(
-                value = notesBuffer,
-                onValueChange = { newValue ->
-                    notesBuffer = newValue
-                    if (!legacyNotesCleared) {
-                        legacyNotesCleared = true
+                value = tamponNotes,
+                onValueChange = { nouvelleValeur ->
+                    tamponNotes = nouvelleValeur
+                    if (!anciennesNotesEffacees) {
+                        anciennesNotesEffacees = true
                         onUpdateCell(row.id, LEGACY_NOTES_KEY, null)
                     }
-                    onUpdateCell(row.id, NOTES_KEY, newValue.text)
+                    onUpdateCell(row.id, NOTES_KEY, nouvelleValeur.text)
                 },
                 textStyle = TextStyle(
-                    color = AppColors.TextSecondary,
+                    color = AppColors.TextePrincipalSurClair,
                     fontSize = 14.sp,
                     lineHeight = 21.sp
                 ),
-                cursorBrush = SolidColor(AppColors.Accent),
+                cursorBrush = SolidColor(AppColors.TextePrincipalSurClair),
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 88.dp)
-                    .onFocusChanged { isNotesFocused = it.isFocused }
+                    .onFocusChanged { notesEnFocus = it.isFocused }
                     .testTag("row_notes_input"),
                 decorationBox = { innerTextField ->
-                    if (notesBuffer.text.isEmpty()) {
+                    if (tamponNotes.text.isEmpty()) {
                         Text(
                             text = "Clique ici pour écrire librement : contexte, objectifs, " +
                                 "détails, remarques…",
-                            color = AppColors.TextMuted,
+                            color = AppColors.TexteDiscretSurClair,
                             fontSize = 14.sp,
                             lineHeight = 21.sp
                         )
@@ -440,6 +445,7 @@ fun RowDetailPage(
                 }
             )
             Spacer(modifier = Modifier.height(24.dp))
+        }
         }
     }
 }

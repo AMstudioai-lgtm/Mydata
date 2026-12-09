@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.data.auth.AuthState
 import com.example.ui.theme.AppColors
+import com.example.ui.theme.SurfaceCarteThemee
 
 @Composable
 fun AuthDialog(
@@ -45,10 +46,8 @@ fun AuthDialog(
     onDismiss: () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = AppColors.Panel,
-            border = BorderStroke(1.dp, AppColors.Border),
+        SurfaceCarteThemee(
+            shape = RoundedCornerShape(14.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("auth_dialog")
@@ -67,7 +66,7 @@ fun AuthDialog(
                         text = if (authState is AuthState.LoggedIn) "Compte Google" else "Connexion Google",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = AppColors.TextPrimary
+                        color = AppColors.TextePrincipalSurNoir
                     )
                     IconButton(
                         onClick = onDismiss,
@@ -76,7 +75,7 @@ fun AuthDialog(
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Fermer",
-                            tint = AppColors.TextSecondary
+                            tint = AppColors.IconeGriseSection
                         )
                     }
                 }
@@ -87,7 +86,7 @@ fun AuthDialog(
                     Text(
                         text = "Connecté avec Google :",
                         fontSize = 13.sp,
-                        color = AppColors.TextSecondary
+                        color = AppColors.TexteSecondaireSurNoir
                     )
                     if (!authState.session.displayName.isNullOrBlank()) {
                         Spacer(modifier = Modifier.height(4.dp))
@@ -95,7 +94,7 @@ fun AuthDialog(
                             text = authState.session.displayName,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppColors.TextPrimary
+                            color = AppColors.TextePrincipalSurNoir
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
@@ -103,13 +102,13 @@ fun AuthDialog(
                         text = authState.session.email,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
-                        color = AppColors.AccentLight
+                        color = AppColors.TextePrincipalSurNoir
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "UID Firebase : ${authState.session.userId}",
                         fontSize = 11.sp,
-                        color = AppColors.TextMuted
+                        color = AppColors.TexteDiscretSurNoir
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
@@ -121,9 +120,9 @@ fun AuthDialog(
                         OutlinedButton(
                             onClick = onDismiss,
                             colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = AppColors.TextSecondary
+                                contentColor = AppColors.TexteSecondaireSurNoir
                             ),
-                            border = BorderStroke(1.dp, AppColors.Border)
+                            border = BorderStroke(1.dp, AppColors.BordureSurNoir)
                         ) {
                             Text("Fermer")
                         }
@@ -135,7 +134,7 @@ fun AuthDialog(
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = AppColors.ErrorRed,
-                                contentColor = AppColors.TextPrimary
+                                contentColor = AppColors.TexteSurAlerte
                             ),
                             modifier = Modifier.testTag("auth_logout_button")
                         ) {
@@ -147,7 +146,7 @@ fun AuthDialog(
                         text = "Utilisez votre compte Google pour accéder à vos données et activer la synchronisation Firebase Firestore.",
                         fontSize = 13.sp,
                         lineHeight = 19.sp,
-                        color = AppColors.TextSecondary
+                        color = AppColors.TexteSecondaireSurNoir
                     )
 
                     if (!errorMessage.isNullOrBlank()) {
@@ -166,10 +165,10 @@ fun AuthDialog(
                         onClick = onGoogleSignIn,
                         enabled = !isSubmitting,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = AppColors.Accent,
-                            contentColor = AppColors.OnAccent
+                            containerColor = AppColors.BoutonSurCarteNoire,
+                            contentColor = AppColors.TexteBoutonSurCarteNoire
                         ),
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(8.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
@@ -177,7 +176,7 @@ fun AuthDialog(
                     ) {
                         if (isSubmitting) {
                             CircularProgressIndicator(
-                                color = AppColors.OnAccent,
+                                color = AppColors.TexteBoutonSurCarteNoire,
                                 modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp
                             )
