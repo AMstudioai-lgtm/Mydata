@@ -53,13 +53,13 @@ class FirebaseAuthService(
         }
         val firebaseAuth = authOrNull()
             ?: return Result.failure(
-                IllegalStateException("Firebase n'est pas configuré dans ce build (google-services.json absent).")
+                IllegalStateException("La connexion n'est pas disponible sur cette version.")
             )
         return try {
             val credential = GoogleAuthProvider.getCredential(idToken, null)
             val result = firebaseAuth.signInWithCredential(credential).await()
             val user = result.user
-                ?: return Result.failure(IllegalStateException("Utilisateur Firebase introuvable après connexion"))
+                ?: return Result.failure(IllegalStateException("Impossible de finaliser la connexion."))
             Result.success(user.toAuthSession())
         } catch (e: CancellationException) {
             throw e

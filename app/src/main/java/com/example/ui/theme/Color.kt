@@ -65,6 +65,9 @@ data class PaletteCouleurs(
     val OnAccent: Color,
     val BoutonSurCarteNoire: Color,
     val TexteBoutonSurCarteNoire: Color,
+    val FondPiluleGoogle: Color,
+    val TextePiluleGoogle: Color,
+    val BordurePiluleGoogle: Color,
 
     // États sémantiques (erreurs, succès, avertissements)
     val ErrorRed: Color,
@@ -111,6 +114,9 @@ val PaletteClair = PaletteCouleurs(
     OnAccent = Color(0xFFF4F4F5),
     BoutonSurCarteNoire = Color(0xFFF4F4F5),
     TexteBoutonSurCarteNoire = Color(0xFF18181B),
+    FondPiluleGoogle = Color(0xFFFFFFFF),
+    TextePiluleGoogle = Color(0xFF18181B),
+    BordurePiluleGoogle = Color(0xFFD4D4D8),
     ErrorRed = Color(0xFFEF4444),
     ErrorRedSurClair = Color(0xFFDC2626),
     SuccessGreen = Color(0xFF22C55E),
@@ -155,6 +161,9 @@ val PaletteNoir = PaletteCouleurs(
     OnAccent = Color(0xFF22282B),
     BoutonSurCarteNoire = Color(0xFFE8EEF0),
     TexteBoutonSurCarteNoire = Color(0xFF22282B),
+    FondPiluleGoogle = Color(0xFFF4F7F8),
+    TextePiluleGoogle = Color(0xFF1A2023),
+    BordurePiluleGoogle = Color(0xFFFFFFFF),
     ErrorRed = Color(0xFFEF4444),
     ErrorRedSurClair = Color(0xFFEF4444),
     SuccessGreen = Color(0xFF22C55E),
@@ -231,6 +240,12 @@ object AppColors {
         @Composable @ReadOnlyComposable get() = LocalPaletteCouleurs.current.BoutonSurCarteNoire
     val TexteBoutonSurCarteNoire: Color
         @Composable @ReadOnlyComposable get() = LocalPaletteCouleurs.current.TexteBoutonSurCarteNoire
+    val FondPiluleGoogle: Color
+        @Composable @ReadOnlyComposable get() = LocalPaletteCouleurs.current.FondPiluleGoogle
+    val TextePiluleGoogle: Color
+        @Composable @ReadOnlyComposable get() = LocalPaletteCouleurs.current.TextePiluleGoogle
+    val BordurePiluleGoogle: Color
+        @Composable @ReadOnlyComposable get() = LocalPaletteCouleurs.current.BordurePiluleGoogle
     val ErrorRed: Color
         @Composable @ReadOnlyComposable get() = LocalPaletteCouleurs.current.ErrorRed
     val ErrorRedSurClair: Color

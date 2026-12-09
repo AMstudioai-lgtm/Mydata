@@ -106,7 +106,7 @@ fun AuthDialog(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "UID Firebase : ${authState.session.userId}",
+                        text = "Identifiant : ${authState.session.userId}",
                         fontSize = 11.sp,
                         color = AppColors.TexteDiscretSurNoir
                     )
@@ -143,7 +143,7 @@ fun AuthDialog(
                     }
                 } else {
                     Text(
-                        text = "Utilisez votre compte Google pour accéder à vos données et activer la synchronisation Firebase Firestore.",
+                        text = "Utilisez votre compte Google pour accéder à vos données et activer la synchronisation dans le cloud.",
                         fontSize = 13.sp,
                         lineHeight = 19.sp,
                         color = AppColors.TexteSecondaireSurNoir

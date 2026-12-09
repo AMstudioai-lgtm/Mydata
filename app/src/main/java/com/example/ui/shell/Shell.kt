@@ -115,7 +115,9 @@ fun Shell(
     isAutoSyncEnabled: Boolean,
     onAutoSyncChange: (Boolean) -> Unit,
     modeTheme: ModeTheme = ModeTheme.CLAIR,
-    onModeThemeChange: (ModeTheme) -> Unit = {}
+    onModeThemeChange: (ModeTheme) -> Unit = {},
+    animerEntree: Boolean = false,
+    revelerContenu: Boolean = true
 ) {
     var currentPageIndex by remember { mutableIntStateOf(0) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -178,6 +180,13 @@ fun Shell(
         ) {
             Scaffold(
                 containerColor = Color.Transparent,
+                modifier = Modifier.fonduZoomInEntree(
+                    animationActive = animerEntree,
+                    revelationDeclenchee = revelerContenu,
+                    delaiMs = 0,
+                    echelleInitiale = 0.94f,
+                    dureeMs = 460
+                ),
                 topBar = {
                     Column {
                         TopAppBar(

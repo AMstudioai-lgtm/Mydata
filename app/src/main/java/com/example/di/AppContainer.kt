@@ -21,11 +21,13 @@ import java.util.concurrent.TimeUnit
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
-    val database: AppDatabase = AppDatabase.getInstance(appContext)
+    val database: AppDatabase by lazy { AppDatabase.getInstance(appContext) }
     val authService: FirebaseAuthService = FirebaseAuthService(context = appContext)
     private val sessionProvider: SessionProvider = authService.asSessionProvider()
 
-    val journalRepository: JournalRepository = JournalRepository(database, sessionProvider)
+    val journalRepository: JournalRepository by lazy {
+        JournalRepository(database, sessionProvider)
+    }
 
     /**
      * Instance Firestore nommée provisionnée pour ce projet AI Studio
@@ -51,14 +53,16 @@ class AppContainer(context: Context) {
         firestore?.let { FirestoreSyncClient(firestore = it) }
     }
 
-    private val imageStore: ImageStore = ImageStore(appContext)
+    private val imageStore: ImageStore by lazy { ImageStore(appContext) }
 
-    val backupManager: BackupManager = BackupManager(
-        context = appContext,
-        db = database,
-        sessionProvider = sessionProvider,
-        imageStore = imageStore
-    )
+    val backupManager: BackupManager by lazy {
+        BackupManager(
+            context = appContext,
+            db = database,
+            sessionProvider = sessionProvider,
+            imageStore = imageStore
+        )
+    }
 
     val syncRepository: SyncRepository? by lazy {
         syncClient?.let { client ->
@@ -71,13 +75,17 @@ class AppContainer(context: Context) {
         }
     }
 
-    private val syncPrefs = appContext.getSharedPreferences("myapp_sync_prefs", Context.MODE_PRIVATE)
+    private val syncPrefs: android.content.SharedPreferences by lazy {
+        appContext.getSharedPreferences("myapp_sync_prefs", Context.MODE_PRIVATE)
+    }
 
-    val updateChecker: UpdateChecker = UpdateChecker(
-        prefs = syncPrefs,
-        client = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(10, TimeUnit.SECONDS)
-            .build()
-    )
+    val updateChecker: UpdateChecker by lazy {
+        UpdateChecker(
+            prefs = syncPrefs,
+            client = OkHttpClient.Builder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(10, TimeUnit.SECONDS)
+                .build()
+        )
+    }
 }

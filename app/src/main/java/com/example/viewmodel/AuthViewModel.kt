@@ -78,7 +78,7 @@ class AuthViewModel(
         silentSignInJob = null
         if (!authService.isConfigured) {
             _errorMessage.value =
-                "Firebase / Google Sign-In n'est pas configuré dans ce build (google-services.json manquant)."
+                "La connexion Google n'est pas disponible sur cette version."
             return
         }
         viewModelScope.launch {
@@ -91,7 +91,7 @@ class AuthViewModel(
                         firebaseResult.onSuccess { session ->
                             _authState.value = AuthState.LoggedIn(session)
                         }.onFailure { ex ->
-                            _errorMessage.value = ex.message ?: "Erreur d'authentification Firebase."
+                            _errorMessage.value = ex.message ?: "Erreur lors de la connexion. Réessayez."
                         }
                     }
                     is GoogleSignInResult.Cancelled -> {
@@ -119,12 +119,12 @@ class AuthViewModel(
             result.onSuccess { session ->
                 _authState.value = AuthState.LoggedIn(session)
             }.onFailure { ex ->
-                _errorMessage.value = ex.message ?: "Erreur d'authentification Firebase."
+                _errorMessage.value = ex.message ?: "Erreur lors de la connexion. Réessayez."
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _errorMessage.value = e.message ?: "Erreur d'authentification Firebase."
+            _errorMessage.value = e.message ?: "Erreur lors de la connexion. Réessayez."
         } finally {
             _isSubmitting.value = false
         }

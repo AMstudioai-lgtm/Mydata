@@ -78,11 +78,11 @@ object GoogleSignInHelper {
     suspend fun requestInteractiveSignIn(activityContext: Context): GoogleSignInResult {
         val serverClientId = resolveWebClientId(activityContext)
             ?: return GoogleSignInResult.Error(
-                "Configuration Google Sign-In manquante (default_web_client_id absent)."
+                "La connexion Google n'est pas disponible sur cet appareil."
             )
         val activity = activityContext.findActivity()
             ?: return GoogleSignInResult.Error(
-                "Impossible d'ouvrir Google Sign-In hors d'une activité Android."
+                "Impossible d'ouvrir la fenêtre de connexion."
             )
         if (activity.isFinishing || activity.isDestroyed) {
             return GoogleSignInResult.Error("Fenêtre de connexion indisponible, réessayez.")

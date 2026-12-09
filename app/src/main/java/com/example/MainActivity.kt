@@ -9,13 +9,17 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.auth.AuthState
@@ -23,23 +27,26 @@ import com.example.data.update.UpdateInfo
 import com.example.di.AppContainer
 import com.example.ui.auth.AuthScreen
 import com.example.ui.shell.Shell
+import com.example.ui.shell.VoileOuvertureIntro
 import com.example.ui.theme.AppTheme
 import com.example.ui.theme.ModeTheme
+import com.example.ui.theme.fondApplication
 import com.example.ui.update.UpdateDialog
 import com.example.viewmodel.AuthViewModel
 import com.example.viewmodel.JournalViewModel
 import com.example.viewmodel.SyncViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
         val prefsApplication = getSharedPreferences(NOM_PREFS_APP, MODE_PRIVATE)
         val themeInitial = ModeTheme.depuisCle(
             prefsApplication.getString(CLE_MODE_THEME, ModeTheme.CLAIR.clePreference)
         )
         appliquerBarresSysteme(themeInitial)
+        super.onCreate(savedInstanceState)
 
         val app = application as MyApp
         val container = app.container
@@ -52,11 +59,18 @@ class MainActivity : ComponentActivity() {
             val authState by authViewModel.authState.collectAsStateWithLifecycle()
             val isAuthSubmitting by authViewModel.isSubmitting.collectAsStateWithLifecycle()
             val authErrorMessage by authViewModel.errorMessage.collectAsStateWithLifecycle()
-            var allowOfflineMode by remember { mutableStateOf(false) }
+            var allowOfflineMode by rememberSaveable { mutableStateOf(false) }
+            var introTerminee by rememberSaveable { mutableStateOf(false) }
+            var contenuRevele by rememberSaveable { mutableStateOf(false) }
+            var ecranConnexionOuvert by rememberSaveable { mutableStateOf(false) }
             var modeTheme by remember { mutableStateOf(themeInitial) }
+            var themeApplique by remember { mutableStateOf(themeInitial) }
 
             LaunchedEffect(modeTheme) {
-                appliquerBarresSysteme(modeTheme)
+                if (modeTheme != themeApplique) {
+                    themeApplique = modeTheme
+                    appliquerBarresSysteme(modeTheme)
+                }
             }
 
             // Reconnexion silencieuse Google via Credential Manager dès le démarrage si déconnecté.
@@ -68,65 +82,88 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Vérification de mise à jour au premier lancement uniquement.
+            // Vérification de mise à jour au premier lancement uniquement (hors thread UI).
             var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
             var updateDismissed by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) {
-                updateInfo = container.updateChecker.check(BuildConfig.VERSION_NAME)
+                updateInfo = withContext(Dispatchers.IO) {
+                    container.updateChecker.check(BuildConfig.VERSION_NAME)
+                }
             }
 
             AppTheme(modeTheme = modeTheme) {
-                val loggedInState = authState as? AuthState.LoggedIn
-                if (loggedInState == null && !allowOfflineMode) {
-                    val isConfigured = authViewModel.isAuthConfigured
-                    AuthScreen(
-                        authState = authState,
-                        isSubmitting = isAuthSubmitting,
-                        errorMessage = authErrorMessage,
-                        onGoogleSignIn = { authViewModel.signInWithGoogle(this@MainActivity) },
-                        isAuthConfigured = isConfigured,
-                        onContinueOffline = if (!isConfigured) {
-                            { allowOfflineMode = true }
-                        } else {
-                            null
-                        }
-                    )
-                } else {
-                    val uid = loggedInState?.session?.userId
-                    key(uid ?: "offline") {
-                        AuthenticatedWorkspace(
-                            userId = uid,
-                            authState = authState,
-                            isAuthSubmitting = isAuthSubmitting,
-                            authErrorMessage = authErrorMessage,
-                            container = container,
-                            syncPrefs = prefsApplication,
-                            modeTheme = modeTheme,
-                            onModeThemeChange = { nouveauTheme ->
-                                prefsApplication.edit()
-                                    .putString(CLE_MODE_THEME, nouveauTheme.clePreference)
-                                    .apply()
-                                modeTheme = nouveauTheme
-                            },
-                            onGoogleSignIn = { authViewModel.signInWithGoogle(this@MainActivity) },
-                            onSignOut = {
-                                allowOfflineMode = false
-                                authViewModel.signOut(this@MainActivity)
+                Box(modifier = Modifier.fillMaxSize()) {
+                    val loggedInState = authState as? AuthState.LoggedIn
+                    if (authState is AuthState.Loading && !introTerminee && !allowOfflineMode) {
+                        Box(modifier = Modifier.fillMaxSize().fondApplication())
+                    } else if (loggedInState == null && !allowOfflineMode) {
+                        LaunchedEffect(contenuRevele) {
+                            if (contenuRevele) {
+                                ecranConnexionOuvert = true
                             }
+                        }
+                        val animerEntreeConnexion = rememberSaveable { !introTerminee }
+                        val isConfigured = authViewModel.isAuthConfigured
+                        AuthScreen(
+                            authState = authState,
+                            isSubmitting = isAuthSubmitting,
+                            errorMessage = authErrorMessage,
+                            onGoogleSignIn = { authViewModel.signInWithGoogle(this@MainActivity) },
+                            isAuthConfigured = isConfigured,
+                            onContinueOffline = { allowOfflineMode = true },
+                            animerEntree = animerEntreeConnexion,
+                            revelerContenu = contenuRevele
+                        )
+                    } else {
+                        val animerEntreeAccueil = rememberSaveable {
+                            !introTerminee && !ecranConnexionOuvert
+                        }
+                        val uid = loggedInState?.session?.userId
+                        key(uid ?: "offline") {
+                            AuthenticatedWorkspace(
+                                userId = uid,
+                                authState = authState,
+                                isAuthSubmitting = isAuthSubmitting,
+                                authErrorMessage = authErrorMessage,
+                                container = container,
+                                syncPrefs = prefsApplication,
+                                modeTheme = modeTheme,
+                                onModeThemeChange = { nouveauTheme ->
+                                    prefsApplication.edit()
+                                        .putString(CLE_MODE_THEME, nouveauTheme.clePreference)
+                                        .apply()
+                                    modeTheme = nouveauTheme
+                                },
+                                onGoogleSignIn = { authViewModel.signInWithGoogle(this@MainActivity) },
+                                onSignOut = {
+                                    allowOfflineMode = false
+                                    authViewModel.signOut(this@MainActivity)
+                                },
+                                animerEntree = animerEntreeAccueil,
+                                revelerContenu = contenuRevele
+                            )
+                        }
+                    }
+
+                    if (!introTerminee) {
+                        VoileOuvertureIntro(
+                            pretPourRevelation = authState !is AuthState.Loading,
+                            onDeclencherRevelation = { contenuRevele = true },
+                            onIntroTerminee = { introTerminee = true }
                         )
                     }
-                }
 
-                val pendingUpdate = updateInfo
-                if (pendingUpdate != null && !updateDismissed) {
-                    UpdateDialog(
-                        info = pendingUpdate,
-                        onDownload = {
-                            updateDismissed = true
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(pendingUpdate.url)))
-                        },
-                        onDismiss = { updateDismissed = true }
-                    )
+                    val pendingUpdate = updateInfo
+                    if (pendingUpdate != null && !updateDismissed && introTerminee) {
+                        UpdateDialog(
+                            info = pendingUpdate,
+                            onDownload = {
+                                updateDismissed = true
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(pendingUpdate.url)))
+                            },
+                            onDismiss = { updateDismissed = true }
+                        )
+                    }
                 }
             }
         }
@@ -134,15 +171,14 @@ class MainActivity : ComponentActivity() {
 
     private fun appliquerBarresSysteme(modeTheme: ModeTheme) {
         if (modeTheme == ModeTheme.NOIR) {
-            val fondArdoiseFonce = Color.rgb(0x22, 0x28, 0x2B)
             enableEdgeToEdge(
-                statusBarStyle = SystemBarStyle.dark(fondArdoiseFonce),
-                navigationBarStyle = SystemBarStyle.dark(fondArdoiseFonce)
+                statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+                navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
             )
         } else {
             enableEdgeToEdge(
-                statusBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
-                navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE)
+                statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.WHITE),
+                navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.WHITE)
             )
         }
     }
@@ -164,7 +200,9 @@ private fun AuthenticatedWorkspace(
     modeTheme: ModeTheme,
     onModeThemeChange: (ModeTheme) -> Unit,
     onGoogleSignIn: () -> Unit,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    animerEntree: Boolean = false,
+    revelerContenu: Boolean = true
 ) {
     val workspaceKey = userId ?: "offline"
     val journalViewModel: JournalViewModel = viewModel(
@@ -259,6 +297,8 @@ private fun AuthenticatedWorkspace(
             isAutoSyncEnabled = enabled
         },
         modeTheme = modeTheme,
-        onModeThemeChange = onModeThemeChange
+        onModeThemeChange = onModeThemeChange,
+        animerEntree = animerEntree,
+        revelerContenu = revelerContenu
     )
 }
