@@ -63,7 +63,6 @@ import com.example.ui.journal.JournalPage
 import com.example.ui.journal.RowDetailPage
 import com.example.ui.settings.SettingsPage
 import com.example.ui.theme.AppColors
-import com.example.ui.theme.ModeTheme
 import com.example.ui.theme.SurfaceCarteThemee
 import com.example.ui.theme.fondApplication
 import com.example.ui.trash.TrashPage
@@ -114,8 +113,6 @@ fun Shell(
     onClearBackupFeedback: () -> Unit,
     isAutoSyncEnabled: Boolean,
     onAutoSyncChange: (Boolean) -> Unit,
-    modeTheme: ModeTheme = ModeTheme.CLAIR,
-    onModeThemeChange: (ModeTheme) -> Unit = {},
     animerEntree: Boolean = false,
     revelerContenu: Boolean = true
 ) {
@@ -191,11 +188,7 @@ fun Shell(
                     Column {
                         TopAppBar(
                             colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = if (AppColors.EstThemeSombre) {
-                                    AppColors.SurfaceCarteNoire
-                                } else {
-                                    AppColors.FondPageHalo
-                                },
+                                containerColor = AppColors.SurfaceCarteNoire,
                                 titleContentColor = AppColors.TextePrincipalSurClair,
                                 navigationIconContentColor = AppColors.IconeGriseSurClair
                             ),
@@ -255,9 +248,7 @@ fun Shell(
                                 }
                             }
                         )
-                        if (AppColors.EstThemeSombre) {
-                            HorizontalDivider(thickness = 1.dp, color = AppColors.BordureVerreBas)
-                        }
+                        HorizontalDivider(thickness = 1.dp, color = AppColors.BordureSurNoir)
                     }
                 }
             ) { innerPadding ->
@@ -314,9 +305,7 @@ fun Shell(
                             backupFeedback = backupFeedback,
                             onExportBackup = onExportBackup,
                             onImportBackup = onImportBackup,
-                            onClearBackupFeedback = onClearBackupFeedback,
-                            modeTheme = modeTheme,
-                            onModeThemeChange = onModeThemeChange
+                            onClearBackupFeedback = onClearBackupFeedback
                         )
                     }
                 }

@@ -7,11 +7,15 @@
 
 ## Ce qui est fait
 - **Audit & restructuration en couches indépendantes** :
-  - `domain/` (`model/`, `logic/`) : modèles métier purs et calculateurs sans dépendance Android/Room/Compose.
-  - `data/` (`db/`, `repository/`, `backup/`, `images/`, `sync/`, `auth/`, `firebase/`, `session/`, `update/`) : persistance Room, auth Google/Firebase, synchro Firestore, stockage photo local et ZIP backup.
-  - `viewmodel/` : orchestration d'état (`JournalViewModel`, `AuthViewModel`, `SyncViewModel`).
-  - `ui/` (`theme/`, `shell/`, `journal/`, `settings/`, `trash/`, `auth/`, `update/`) : présentation Compose M3.
+  - `domain/` (`model/`, `logic/`) : modèles métier purs, calculateurs de tableau et `CalculateurDashboard` sans dépendance Android/Room/Compose.
+  - `data/` (`db/`, `repository/`, `backup/`, `images/`, `sync/`, `auth/`, `firebase/`, `session/`, `update/`, `dashboard/`) : persistance Room, auth Google/Firebase, synchro Firestore, stockage photo local, ZIP backup et `PreferencesDashboard`.
+  - `viewmodel/` : orchestration d'état (`JournalViewModel`, `AuthViewModel`, `SyncViewModel`, `DashboardViewModel`).
+  - `ui/` (`theme/`, `shell/`, `journal/`, `dashboard/`, `settings/`, `trash/`, `auth/`, `update/`) : présentation Compose M3 et graphiques natifs `Canvas`.
   - `di/` : conteneur d'injection manuel (`AppContainer`).
+- **Dashboard Analytique (v1)** :
+  - Accessible depuis le menu burger (`ShellDrawerContent` -> `DashboardPage`).
+  - Filtre d'abord sur la colonne principale (`PRI`), puis coupe aux `30`, `100` dernières lignes ou `Tout` (lignes vides ignorées automatiquement, tri chronologique par `date` sinon `createdAt`), avec mémorisation locale par table.
+  - Visualisations `Canvas` : synthèse globale multi-colonnes, jauge ratio positif/négatif, métriques détaillées, courbe de cumul interactive et répartition cliquable par colonne principale.
 - **Design System Monochrome + Accent Bleu Cobalt** :
   - Fond noir pur (`#000000`), surfaces gris anthracite plates (`#121214`, `#1A1A1D`), bordures fines (`#26262A`), texte blanc (`#FAFAFA`), accent Bleu Cobalt (`#2563EB` / `OnAccent = #FAFAFA`), polices locales `PlusJakartaSans` et `JetBrainsMono`.
 - **Migration Supabase -> Firebase Firestore & Google Sign-In** :

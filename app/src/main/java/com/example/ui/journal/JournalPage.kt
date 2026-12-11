@@ -268,27 +268,11 @@ fun JournalPage(
                         fontSize = 13.sp
                     ),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = if (AppColors.EstThemeSombre) {
-                            AppColors.BordureVerreHaut
-                        } else {
-                            AppColors.BordureSurClair
-                        },
-                        unfocusedBorderColor = if (AppColors.EstThemeSombre) {
-                            AppColors.BordureVerreBas
-                        } else {
-                            AppColors.BordureSubtileSurClair
-                        },
+                        focusedBorderColor = AppColors.BordureSurClair,
+                        unfocusedBorderColor = AppColors.BordureSurNoir,
                         cursorColor = AppColors.TextePrincipalSurClair,
-                        focusedContainerColor = if (AppColors.EstThemeSombre) {
-                            AppColors.SurfaceCarteNoire
-                        } else {
-                            AppColors.FondPageHalo
-                        },
-                        unfocusedContainerColor = if (AppColors.EstThemeSombre) {
-                            AppColors.SurfaceCarteNoire
-                        } else {
-                            AppColors.FondPageHalo
-                        }
+                        focusedContainerColor = AppColors.SurfaceCarteNoire,
+                        unfocusedContainerColor = AppColors.SurfaceCarteNoire
                     ),
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier

@@ -39,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,15 +69,12 @@ internal fun TableHeaderRow(
     onMovePropertyToBack: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val estVerrePoli = AppColors.EstModeVerrePoli
     Column(modifier = modifier) {
         Row(
             modifier = Modifier
-                .background(if (estVerrePoli) Color.Transparent else AppColors.SurfaceCarteNoire)
+                .background(AppColors.SurfaceCarteNoire)
                 .height(48.dp)
-                .then(
-                    if (estVerrePoli) Modifier else Modifier.border(1.dp, AppColors.BordureSurNoir)
-                )
+                .border(1.dp, AppColors.BordureSurNoir)
         ) {
             properties.forEachIndexed { index, prop ->
                 val estPremiere = index == 0
@@ -104,9 +100,7 @@ internal fun TableHeaderRow(
                 modifier = Modifier
                     .width(actionColumnWidth)
                     .height(48.dp)
-                    .then(
-                        if (estVerrePoli) Modifier else Modifier.border(0.5.dp, AppColors.BordureSurNoir)
-                    ),
+                    .border(0.5.dp, AppColors.BordureSurNoir),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -117,9 +111,6 @@ internal fun TableHeaderRow(
                     fontWeight = FontWeight.Bold
                 )
             }
-        }
-        if (estVerrePoli) {
-            HorizontalDivider(thickness = 1.dp, color = AppColors.BordureVerreBas)
         }
     }
 }
@@ -150,14 +141,11 @@ private fun CelluleEnteteColonne(
         else -> propriete.kind
     }
 
-    val estVerrePoli = AppColors.EstModeVerrePoli
     Box(
         modifier = Modifier
             .width(largeur)
             .height(48.dp)
-            .then(
-                if (estVerrePoli) Modifier else Modifier.border(0.5.dp, AppColors.BordureSurNoir)
-            )
+            .border(0.5.dp, AppColors.BordureSurNoir)
             .clickable { onToggleSort(propriete.id) }
             .padding(horizontal = 8.dp)
             .testTag("column_header_$index"),
@@ -359,18 +347,12 @@ internal fun TableFooterRow(
     onToggleCalculation: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val estVerrePoli = AppColors.EstModeVerrePoli
     Column(modifier = modifier) {
-        if (estVerrePoli) {
-            HorizontalDivider(thickness = 1.dp, color = AppColors.BordureVerreBas)
-        }
         Row(
             modifier = Modifier
-                .background(if (estVerrePoli) Color.Transparent else AppColors.SurfaceCarteNoire)
+                .background(AppColors.SurfaceCarteNoire)
                 .height(44.dp)
-                .then(
-                    if (estVerrePoli) Modifier else Modifier.border(1.dp, AppColors.BordureSurNoir)
-                ),
+                .border(1.dp, AppColors.BordureSurNoir),
             verticalAlignment = Alignment.CenterVertically
         ) {
             properties.forEachIndexed { colIndex, prop ->
@@ -381,9 +363,7 @@ internal fun TableFooterRow(
                     modifier = Modifier
                         .width(largeur)
                         .height(44.dp)
-                        .then(
-                            if (estVerrePoli) Modifier else Modifier.border(0.5.dp, AppColors.BordureSurNoir)
-                        )
+                        .border(0.5.dp, AppColors.BordureSurNoir)
                         .padding(horizontal = 8.dp)
                         .clickable(onClick = onToggleCalculation),
                     contentAlignment = Alignment.CenterStart
@@ -461,9 +441,7 @@ internal fun TableFooterRow(
             modifier = Modifier
                 .width(actionColumnWidth)
                 .height(44.dp)
-                .then(
-                    if (estVerrePoli) Modifier else Modifier.border(0.5.dp, AppColors.BordureSurNoir)
-                ),
+                .border(0.5.dp, AppColors.BordureSurNoir),
             contentAlignment = Alignment.Center
         ) {
             Text(

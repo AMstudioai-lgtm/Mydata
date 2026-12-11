@@ -46,14 +46,10 @@ fun AuthButton(
         shape = RoundedCornerShape(8.dp),
         border = BorderStroke(
             width = 1.dp,
-            color = if (AppColors.EstThemeSombre) AppColors.BordureVerreHaut else AppColors.BordureSurNoir
+            color = AppColors.BordureSurNoir
         ),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (AppColors.EstThemeSombre) {
-                AppColors.SurfaceLigneAlterneeNoire
-            } else {
-                AppColors.SurfaceCarteNoire
-            },
+            containerColor = AppColors.SurfaceLigneAlterneeNoire,
             contentColor = AppColors.TextePrincipalSurNoir
         ),
         contentPadding = ButtonDefaults.ContentPadding

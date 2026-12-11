@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -30,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -120,15 +118,14 @@ fun TableView(
                             .verticalScroll(defilementVertical)
                             .horizontalScroll(defilementHorizontal)
                     ) {
-                        val estVerrePoli = AppColors.EstModeVerrePoli
                         rows.forEachIndexed { indexLigne, row ->
                             val valeursLigne = remember(row.valuesJson) {
                                 TableQueryCalculator.parseCellMap(row.valuesJson)
                             }
-                            val fondLigne = if (estVerrePoli) {
-                                if (indexLigne % 2 == 0) Color.Transparent else AppColors.SurfaceLigneAlterneeNoire
+                            val fondLigne = if (indexLigne % 2 == 0) {
+                                AppColors.SurfaceCarteNoire
                             } else {
-                                if (indexLigne % 2 == 0) AppColors.SurfaceCarteNoire else AppColors.SurfaceLigneAlterneeNoire
+                                AppColors.SurfaceLigneAlterneeNoire
                             }
 
                             Column {
@@ -136,13 +133,7 @@ fun TableView(
                                     modifier = Modifier
                                         .height(44.dp)
                                         .background(fondLigne)
-                                        .then(
-                                            if (estVerrePoli) {
-                                                Modifier
-                                            } else {
-                                                Modifier.border(0.5.dp, AppColors.BordureSurNoir)
-                                            }
-                                        )
+                                        .border(0.5.dp, AppColors.BordureSurNoir)
                                 ) {
                                     properties.forEachIndexed { indexColonne, prop ->
                                         val estPremiere = indexColonne == 0
@@ -153,13 +144,7 @@ fun TableView(
                                             modifier = Modifier
                                                 .width(largeur)
                                                 .height(44.dp)
-                                                .then(
-                                                    if (estVerrePoli) {
-                                                        Modifier
-                                                    } else {
-                                                        Modifier.border(0.5.dp, AppColors.BordureSurNoir)
-                                                    }
-                                                )
+                                                .border(0.5.dp, AppColors.BordureSurNoir)
                                         ) {
                                             Row(
                                                 modifier = Modifier.fillMaxSize(),
@@ -212,13 +197,7 @@ fun TableView(
                                         modifier = Modifier
                                             .width(largeurColonneActions)
                                             .height(44.dp)
-                                            .then(
-                                                if (estVerrePoli) {
-                                                    Modifier
-                                                } else {
-                                                    Modifier.border(0.5.dp, AppColors.BordureSurNoir)
-                                                }
-                                            ),
+                                            .border(0.5.dp, AppColors.BordureSurNoir),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         IconButton(
@@ -235,12 +214,6 @@ fun TableView(
                                             )
                                         }
                                     }
-                                }
-                                if (estVerrePoli) {
-                                    HorizontalDivider(
-                                        thickness = 0.5.dp,
-                                        color = AppColors.BordureVerreBas
-                                    )
                                 }
                             }
                         }

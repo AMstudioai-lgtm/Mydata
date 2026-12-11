@@ -11,7 +11,6 @@ import com.example.data.auth.AuthState
 import com.example.ui.auth.AuthScreen
 import com.example.ui.shell.VoileOuvertureIntro
 import com.example.ui.theme.AppTheme
-import com.example.ui.theme.ModeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,7 +32,7 @@ class AnimationOuvertureTest {
 
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            AppTheme(modeTheme = ModeTheme.CLAIR) {
+            AppTheme {
                 if (!introTerminee) {
                     VoileOuvertureIntro(
                         pretPourRevelation = true,
@@ -63,7 +62,7 @@ class AnimationOuvertureTest {
 
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            AppTheme(modeTheme = ModeTheme.NOIR) {
+            AppTheme {
                 AuthScreen(
                     authState = AuthState.LoggedOut,
                     isSubmitting = false,

@@ -132,11 +132,7 @@ fun RowDetailPage(
                 Column {
                     TopAppBar(
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = if (AppColors.EstThemeSombre) {
-                                AppColors.SurfaceCarteNoire
-                            } else {
-                                AppColors.FondPageHalo
-                            },
+                            containerColor = AppColors.SurfaceCarteNoire,
                             titleContentColor = AppColors.TextePrincipalSurClair,
                             navigationIconContentColor = AppColors.IconeGriseSurClair
                         ),
@@ -186,9 +182,7 @@ fun RowDetailPage(
                             }
                         }
                     )
-                    if (AppColors.EstThemeSombre) {
-                        HorizontalDivider(thickness = 1.dp, color = AppColors.BordureVerreBas)
-                    }
+                    HorizontalDivider(thickness = 1.dp, color = AppColors.BordureSurNoir)
                 }
             }
         ) { innerPadding ->

@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,11 +20,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CloudDone
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Upload
@@ -38,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,7 +42,6 @@ import com.example.data.auth.AuthState
 import com.example.data.sync.SyncOutcome
 import com.example.data.sync.SyncStatus
 import com.example.ui.theme.AppColors
-import com.example.ui.theme.ModeTheme
 import com.example.ui.theme.SurfaceCarteThemee
 
 @Composable
@@ -65,8 +58,6 @@ fun SettingsPage(
     onExportBackup: (Uri) -> Unit,
     onImportBackup: (Uri) -> Unit,
     onClearBackupFeedback: () -> Unit,
-    modeTheme: ModeTheme = ModeTheme.CLAIR,
-    onModeThemeChange: (ModeTheme) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val etatDefilement = rememberScrollState()
@@ -92,63 +83,6 @@ fun SettingsPage(
             fontWeight = FontWeight.Bold,
             color = AppColors.TextePrincipalSurClair
         )
-
-        // Carte Apparence : choix Clair / Noir
-        SurfaceCarteThemee(
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Palette,
-                        contentDescription = null,
-                        tint = AppColors.IconeGriseSection,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Apparence",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppColors.TextePrincipalSurNoir
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Choisissez entre le thème clair (fond blanc) et le thème noir (gris ardoise).",
-                    fontSize = 12.sp,
-                    color = AppColors.TexteSecondaireSurNoir,
-                    lineHeight = 17.sp
-                )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    BoutonChoixTheme(
-                        libelle = "Clair",
-                        icone = Icons.Default.LightMode,
-                        estActif = modeTheme == ModeTheme.CLAIR,
-                        tagTest = "theme_clair_button",
-                        onClick = { onModeThemeChange(ModeTheme.CLAIR) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    BoutonChoixTheme(
-                        libelle = "Noir",
-                        icone = Icons.Default.DarkMode,
-                        estActif = modeTheme == ModeTheme.NOIR,
-                        tagTest = "theme_noir_button",
-                        onClick = { onModeThemeChange(ModeTheme.NOIR) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
 
         // Carte : Profil Utilisateur
         SurfaceCarteThemee(
@@ -411,68 +345,6 @@ fun SettingsPage(
                     lineHeight = 17.sp
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun BoutonChoixTheme(
-    libelle: String,
-    icone: ImageVector,
-    estActif: Boolean,
-    tagTest: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    if (estActif) {
-        Button(
-            onClick = onClick,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = AppColors.BoutonSurCarteNoire,
-                contentColor = AppColors.TexteBoutonSurCarteNoire
-            ),
-            shape = RoundedCornerShape(8.dp),
-            modifier = modifier
-                .heightIn(min = 48.dp)
-                .testTag(tagTest)
-        ) {
-            Icon(
-                imageVector = icone,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = libelle,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-    } else {
-        OutlinedButton(
-            onClick = onClick,
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = AppColors.SurfaceLigneAlterneeNoire,
-                contentColor = AppColors.TextePrincipalSurNoir
-            ),
-            border = BorderStroke(1.dp, AppColors.BordureSurNoir),
-            shape = RoundedCornerShape(8.dp),
-            modifier = modifier
-                .heightIn(min = 48.dp)
-                .testTag(tagTest)
-        ) {
-            Icon(
-                imageVector = icone,
-                contentDescription = null,
-                tint = AppColors.IconeGriseSection,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = libelle,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium
-            )
         }
     }
 }

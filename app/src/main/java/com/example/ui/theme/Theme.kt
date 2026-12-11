@@ -4,28 +4,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
-
-private fun creerSchemaClair(palette: PaletteCouleurs) = lightColorScheme(
-    primary = palette.Accent,
-    onPrimary = palette.OnAccent,
-    primaryContainer = palette.SurfaceClairSecondaire,
-    onPrimaryContainer = palette.TextePrincipalSurClair,
-    secondary = palette.TexteSecondaireSurClair,
-    onSecondary = palette.OnAccent,
-    background = palette.FondPage,
-    onBackground = palette.TextePrincipalSurClair,
-    surface = palette.FondPage,
-    onSurface = palette.TextePrincipalSurClair,
-    surfaceVariant = palette.SurfaceClairSecondaire,
-    onSurfaceVariant = palette.TexteSecondaireSurClair,
-    outline = palette.BordureSurClair,
-    error = palette.ErrorRedSurClair,
-    onError = palette.TexteSurAlerte
-)
 
 private fun creerSchemaNoir(palette: PaletteCouleurs) = darkColorScheme(
     primary = palette.Accent,
@@ -54,15 +35,10 @@ private val FormesApplication = Shapes(
 
 @Composable
 fun AppTheme(
-    modeTheme: ModeTheme = ModeTheme.CLAIR,
     content: @Composable () -> Unit
 ) {
-    val paletteActive = if (modeTheme == ModeTheme.NOIR) PaletteNoir else PaletteClair
-    val schemaCouleur = if (modeTheme == ModeTheme.NOIR) {
-        creerSchemaNoir(paletteActive)
-    } else {
-        creerSchemaClair(paletteActive)
-    }
+    val paletteActive = PaletteNoir
+    val schemaCouleur = creerSchemaNoir(paletteActive)
 
     CompositionLocalProvider(LocalPaletteCouleurs provides paletteActive) {
         MaterialTheme(

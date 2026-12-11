@@ -94,7 +94,7 @@ fun ShellDrawerContent(
             SurfaceCarteThemee(
                 shape = RoundedCornerShape(24.dp),
                 couleurBase = AppColors.FondTiroir,
-                epaisseurBordure = if (AppColors.EstModeVerrePoli) 1.dp else 0.dp,
+                epaisseurBordure = 1.dp,
                 modifier = Modifier.fillMaxSize()
             ) {
                 Column(

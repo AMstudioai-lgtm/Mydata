@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.R
 import com.example.data.auth.FirebaseAuthService
 import com.example.data.backup.BackupManager
+import com.example.data.dashboard.PreferencesDashboard
 import com.example.data.db.AppDatabase
 import com.example.data.images.ImageStore
 import com.example.data.repository.JournalRepository
@@ -27,6 +28,10 @@ class AppContainer(context: Context) {
 
     val journalRepository: JournalRepository by lazy {
         JournalRepository(database, sessionProvider)
+    }
+
+    val preferencesDashboard: PreferencesDashboard by lazy {
+        PreferencesDashboard(appContext)
     }
 
     /**
